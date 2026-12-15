@@ -1,195 +1,127 @@
-import { type KeyboardEvent, useState } from "react"
-import { Badge, Button, InputField } from "@figma/astraui"
+import { useEffect, useState } from "react"
+import { Button, InputField } from "@figma/astraui"
+import { supabase } from "./lib/supabase"
 
+type Props = { role: "Tenant" | "Owner"; userId: string }
 type Message = {
-  id: number
-  sender: "me" | "them"
-  text: string
-  time: string
+  id: string
+  sender_id: string
+  recipient_id: string
+  body: string
+  read_at: string | null
+  created_at: string
+}
+type Contact = {
+  id: string
+  label: string
+  leaseId: string | null
+  propertyId: string | null
 }
 
-type Conversation = {
-  id: number
-  person: string
-  property: string
-  preview: string
-  time: string
-  unread: boolean
-  messages: Message[]
-}
-
-function conversationsForRole(role: "Tenant" | "Owner"): Conversation[] {
-  if (role === "Owner") {
-    return [
-      {
-        id: 1,
-        person: "Araf Rahman",
-        property: "Lakeview Heights, Flat 4B",
-        preview: "I have completed the rent payment.",
-        time: "10:42 AM",
-        unread: true,
-        messages: [
-          {
-            id: 1,
-            sender: "them",
-            text: "Hello, I wanted to confirm the maintenance visit tomorrow.",
-            time: "10:18 AM",
-          },
-          {
-            id: 2,
-            sender: "me",
-            text: "The technician will arrive between 11 AM and noon.",
-            time: "10:24 AM",
-          },
-          {
-            id: 3,
-            sender: "them",
-            text: "Thank you. I have also completed the rent payment.",
-            time: "10:42 AM",
-          },
-        ],
-      },
-      {
-        id: 2,
-        person: "Samira Hossain",
-        property: "Gulshan Avenue Residence",
-        preview: "Could we discuss the renewal terms?",
-        time: "Yesterday",
-        unread: true,
-        messages: [
-          {
-            id: 1,
-            sender: "them",
-            text: "Could we discuss the renewal terms this week?",
-            time: "Yesterday",
-          },
-        ],
-      },
-      {
-        id: 3,
-        person: "Nafis Ahmed",
-        property: "Uttara Garden House",
-        preview: "The technician has finished the work.",
-        time: "Mon",
-        unread: false,
-        messages: [
-          {
-            id: 1,
-            sender: "them",
-            text: "The technician has finished the work. Everything is working.",
-            time: "Monday",
-          },
-        ],
-      },
-    ]
-  }
-
-  return [
-    {
-      id: 1,
-      person: "Farhana Ahmed",
-      property: "Lakeview Heights, Flat 4B",
-      preview: "The technician will arrive tomorrow.",
-      time: "10:24 AM",
-      unread: true,
-      messages: [
-        {
-          id: 1,
-          sender: "me",
-          text: "Hello, could you confirm when the plumber will visit?",
-          time: "10:12 AM",
-        },
-        {
-          id: 2,
-          sender: "them",
-          text: "The technician will arrive tomorrow between 11 AM and noon.",
-          time: "10:24 AM",
-        },
-      ],
-    },
-    {
-      id: 2,
-      person: "RentEase Support",
-      property: "Rental application support",
-      preview: "Your application documents are complete.",
-      time: "Yesterday",
-      unread: false,
-      messages: [
-        {
-          id: 1,
-          sender: "them",
-          text: "Your application documents are complete and ready for review.",
-          time: "Yesterday",
-        },
-      ],
-    },
-    {
-      id: 3,
-      person: "Mahmud Karim",
-      property: "Dhanmondi Family Apartment",
-      preview: "The apartment is available from November.",
-      time: "Mon",
-      unread: false,
-      messages: [
-        {
-          id: 1,
-          sender: "them",
-          text: "The apartment is available from the first week of November.",
-          time: "Monday",
-        },
-      ],
-    },
-  ]
-}
-
-export default function MessagesScreen({ role }: { role: "Tenant" | "Owner" }) {
-  const [conversations, setConversations] = useState(() =>
-    conversationsForRole(role),
-  )
-  const [selectedId, setSelectedId] = useState(conversations[0].id)
+export default function MessagesScreen({ role, userId }: Props) {
+  const [messages, setMessages] = useState<Message[]>([])
+  const [contacts, setContacts] = useState<Contact[]>([])
+  const [recipientId, setRecipientId] = useState("")
   const [draft, setDraft] = useState("")
-  const selected =
-    conversations.find((conversation) => conversation.id === selectedId) ??
-    conversations[0]
+  const [loading, setLoading] = useState(true)
+  const [sending, setSending] = useState(false)
+  const [error, setError] = useState<string | null>(null)
 
-  const selectConversation = (id: number) => {
-    setSelectedId(id)
-    setConversations((current) =>
-      current.map((conversation) =>
-        conversation.id === id
-          ? { ...conversation, unread: false }
-          : conversation,
-      ),
-    )
+  const load = async () => {
+    const [messageResult, leaseResult] = await Promise.all([
+      supabase
+        .from("messages")
+        .select("id, sender_id, recipient_id, body, read_at, created_at")
+        .order("created_at", { ascending: true }),
+      supabase
+        .from("leases")
+        .select("id, property_id, tenant_id, owner_id, properties(title)")
+        .or(`tenant_id.eq.${userId},owner_id.eq.${userId}`),
+    ])
+    if (messageResult.error)
+      setError(`Unable to load messages: ${messageResult.error.message}`)
+    else setMessages(messageResult.data ?? [])
+    if (leaseResult.error)
+      setError(`Unable to load message contacts: ${leaseResult.error.message}`)
+    else {
+      const loaded = (leaseResult.data ?? []).map((lease) => {
+        const counterpart = role === "Tenant" ? lease.owner_id : lease.tenant_id
+        const property = Array.isArray(lease.properties)
+          ? lease.properties[0]
+          : lease.properties
+        return {
+          id: counterpart,
+          label: `${
+            role === "Tenant" ? "Owner" : "Tenant"
+          } · ${property?.title ?? "Property"}`,
+          leaseId: lease.id,
+          propertyId: lease.property_id,
+        }
+      })
+      setContacts(loaded)
+      setRecipientId((current) => current || loaded[0]?.id || "")
+    }
+    setLoading(false)
   }
 
-  const send = () => {
-    if (!draft.trim()) return
-    setConversations((current) =>
-      current.map((conversation) =>
-        conversation.id === selectedId
-          ? {
-              ...conversation,
-              preview: draft,
-              time: "Now",
-              messages: [
-                ...conversation.messages,
-                {
-                  id: Date.now(),
-                  sender: "me",
-                  text: draft,
-                  time: "Now",
-                },
-              ],
-            }
-          : conversation,
-      ),
-    )
-    setDraft("")
-  }
+  useEffect(() => {
+    void load()
+    const channel = supabase
+      .channel(`messages-${userId}`)
+      .on(
+        "postgres_changes",
+        { event: "*", schema: "public", table: "messages" },
+        () => {
+          void load()
+        },
+      )
+      .subscribe()
+    return () => {
+      void supabase.removeChannel(channel)
+    }
+  }, [role, userId])
 
-  const sendWithKeyboard = (event: KeyboardEvent<HTMLInputElement>) => {
-    if (event.key === "Enter") send()
+  const visible = messages.filter(
+    (message) =>
+      message.sender_id === recipientId || message.recipient_id === recipientId,
+  )
+  useEffect(() => {
+    if (!recipientId) return
+    const unreadIds = visible
+      .filter((message) => message.recipient_id === userId && !message.read_at)
+      .map((message) => message.id)
+    if (unreadIds.length === 0) return
+    void supabase
+      .from("messages")
+      .update({ read_at: new Date().toISOString() })
+      .in("id", unreadIds)
+      .then(({ error: updateError }) => {
+        if (updateError)
+          setError(`Unable to mark messages read: ${updateError.message}`)
+        else void load()
+      })
+  }, [recipientId, messages, userId])
+  const send = async () => {
+    const contact = contacts.find((item) => item.id === recipientId)
+    if (!contact || !draft.trim()) {
+      setError("Select a rental contact and enter a message.")
+      return
+    }
+    setSending(true)
+    setError(null)
+    const { error: insertError } = await supabase.from("messages").insert({
+      sender_id: userId,
+      recipient_id: contact.id,
+      body: draft.trim(),
+      lease_id: contact.leaseId,
+      property_id: contact.propertyId,
+    })
+    setSending(false)
+    if (insertError) setError(`Unable to send message: ${insertError.message}`)
+    else {
+      setDraft("")
+      await load()
+    }
   }
 
   return (
@@ -197,125 +129,84 @@ export default function MessagesScreen({ role }: { role: "Tenant" | "Owner" }) {
       <div className="mb-xl">
         <div className="text-title text-text-primary">Messages</div>
         <div className="mt-xs text-label-sm text-text-secondary">
-          Keep every property conversation in one place.
+          Secure conversations linked to a rental agreement.
         </div>
       </div>
-
-      <div className="messages-layout dashboard-card min-h-0 flex-1 overflow-hidden rounded-corner-lg border border-border-primary bg-surface-bg">
-        <aside className="conversation-list border-r border-border-primary">
+      {error ? (
+        <div
+          className="mb-lg rounded-corner-md bg-danger-faint p-lg text-label-sm text-danger"
+          role="alert"
+        >
+          {error}
+        </div>
+      ) : null}
+      {loading ? (
+        <div className="dashboard-card p-2xl text-center text-label-sm text-text-secondary">
+          Loading messages...
+        </div>
+      ) : contacts.length === 0 ? (
+        <div className="dashboard-card p-2xl text-center text-label-sm text-text-secondary">
+          Messages become available after an approved application has an active
+          lease.
+        </div>
+      ) : (
+        <div className="dashboard-card flex min-h-0 flex-1 flex-col rounded-corner-lg border border-border-primary bg-surface-bg">
           <div className="border-b border-border-primary p-xl">
-            <div className="text-heading text-text-primary">Conversations</div>
-            <div className="mt-xs text-video-title text-text-secondary">
-              {conversations.filter((item) => item.unread).length} unread
-            </div>
-          </div>
-          <div className="conversation-scroll">
-            {conversations.map((conversation) => (
-              <Button
-                key={conversation.id}
-                variant="subtle"
-                className={`conversation-button w-full ${
-                  selectedId === conversation.id ? "bg-brand-muted" : ""
-                }`}
-                onClick={() => selectConversation(conversation.id)}
-              >
-                <span className="flex w-full items-start gap-lg text-left">
-                  <span className="conversation-avatar flex shrink-0 items-center justify-center rounded-corner-full bg-bg-faint text-label-sm text-brand-dark">
-                    {conversation.person
-                      .split(" ")
-                      .map((part) => part[0])
-                      .join("")
-                      .slice(0, 2)}
-                  </span>
-                  <span className="min-w-0 flex-1">
-                    <span className="flex items-center justify-between gap-md">
-                      <span className="truncate text-label-sm text-text-primary">
-                        {conversation.person}
-                      </span>
-                      <span className="text-video-title text-text-secondary">
-                        {conversation.time}
-                      </span>
-                    </span>
-                    <span className="mt-xs block truncate text-video-title text-brand-primary">
-                      {conversation.property}
-                    </span>
-                    <span className="mt-xs flex items-center gap-md">
-                      <span className="truncate text-video-title text-text-secondary">
-                        {conversation.preview}
-                      </span>
-                      {conversation.unread ? (
-                        <span
-                          className="unread-dot shrink-0 rounded-corner-full bg-brand-primary"
-                          aria-label="Unread"
-                        />
-                      ) : null}
-                    </span>
-                  </span>
-                </span>
-              </Button>
-            ))}
-          </div>
-        </aside>
-
-        <section className="chat-panel flex min-h-0 flex-col">
-          <div className="flex items-center justify-between border-b border-border-primary p-xl">
-            <div>
-              <div className="text-label text-text-primary">
-                {selected.person}
-              </div>
-              <div className="mt-xs text-video-title text-text-secondary">
-                {selected.property}
-              </div>
-            </div>
-            <Badge label="Online" variant="success" />
-          </div>
-
-          <div className="chat-thread flex min-h-0 flex-1 flex-col gap-lg overflow-y-auto p-xl">
-            {selected.messages.map((message) => (
-              <div
-                key={message.id}
-                className={`flex ${
-                  message.sender === "me" ? "justify-end" : "justify-start"
-                }`}
-              >
-                <div
-                  className={`message-bubble ${
-                    message.sender === "me"
-                      ? "bg-brand-primary text-on-brand"
-                      : "bg-bg-faint text-text-primary"
-                  }`}
+            <div className="flex flex-wrap gap-md">
+              {contacts.map((contact) => (
+                <Button
+                  key={contact.id}
+                  variant={recipientId === contact.id ? "primary" : "neutral"}
+                  size="small"
+                  onClick={() => setRecipientId(contact.id)}
                 >
-                  <div className="text-label-sm">{message.text}</div>
+                  {contact.label}
+                </Button>
+              ))}
+            </div>
+          </div>
+          <div className="min-h-0 flex-1 overflow-y-auto p-xl">
+            <div className="flex flex-col gap-md">
+              {visible.length === 0 ? (
+                <div className="text-label-sm text-text-secondary">
+                  No messages in this conversation.
+                </div>
+              ) : (
+                visible.map((message) => (
                   <div
-                    className={`mt-xs text-video-title ${
-                      message.sender === "me"
-                        ? "text-on-brand"
-                        : "text-text-secondary"
+                    key={message.id}
+                    className={`max-w-xl rounded-corner-md p-lg text-label-sm ${
+                      message.sender_id === userId
+                        ? "self-end bg-brand-primary text-on-brand"
+                        : "bg-bg-faint text-text-primary"
                     }`}
                   >
-                    {message.time}
+                    {message.body}
+                    <div className="mt-xs text-video-title opacity-70">
+                      {new Date(message.created_at).toLocaleString()}
+                    </div>
                   </div>
-                </div>
-              </div>
-            ))}
-          </div>
-
-          <div className="flex gap-md border-t border-border-primary p-xl">
-            <div className="flex-1">
-              <InputField
-                placeholder="Write a message"
-                value={draft}
-                onChange={setDraft}
-                onKeyDown={sendWithKeyboard}
-                aria-label="Message"
-              />
+                ))
+              )}
             </div>
-            <Button variant="primary" onClick={send}>
-              Send
+          </div>
+          <div className="flex gap-md border-t border-border-primary p-xl">
+            <InputField
+              label="Message"
+              value={draft}
+              onChange={setDraft}
+              placeholder="Write a message"
+            />
+            <Button
+              variant="primary"
+              disabled={sending}
+              onClick={() => void send()}
+            >
+              {sending ? "Sending..." : "Send"}
             </Button>
           </div>
-        </section>
-      </div>
+        </div>
+      )}
     </div>
   )
 }

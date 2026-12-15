@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react"
+import { useEffect, useState } from "react"
 import {
   Badge,
   Button,
@@ -6,245 +6,169 @@ import {
   SelectField,
   TextareaField,
 } from "@figma/astraui"
+import { supabase } from "./lib/supabase"
 
-type ComplaintStatus = "Submitted" | "In Review" | "Resolved"
-
+type Role = "Tenant" | "Admin"
 type Complaint = {
-  id: number
+  id: string
   subject: string
-  tenant: string
-  property: string
-  submitted: string
   description: string
-  attachment?: string
-  status: ComplaintStatus
-  history: Array<{ date: string; event: string }>
+  status: "submitted" | "in_review" | "resolved"
+  admin_reply: string | null
+  created_at: string
+  tenant_id: string
+  properties: { title: string; city: string } | null
+  profiles: { full_name: string } | null
 }
 
-const initialComplaints: Complaint[] = [
-  {
-    id: 1,
-    subject: "Repeated noise after quiet hours",
-    tenant: "Araf Rahman",
-    property: "Lakeview Heights, Flat 4B",
-    submitted: "24 Oct 2025",
-    description:
-      "There has been loud construction noise from the adjacent unit after 10 PM for several nights.",
-    attachment: "noise-log-october.pdf",
-    status: "Submitted",
-    history: [
-      { date: "24 Oct, 9:42 AM", event: "Complaint submitted by tenant" },
-    ],
-  },
-  {
-    id: 2,
-    subject: "Security access issue",
-    tenant: "Samira Hossain",
-    property: "Gulshan Avenue Residence",
-    submitted: "22 Oct 2025",
-    description:
-      "The visitor log is not being maintained consistently at the building entrance.",
-    status: "In Review",
-    history: [
-      { date: "22 Oct, 2:15 PM", event: "Complaint submitted by tenant" },
-      { date: "23 Oct, 10:20 AM", event: "Marked in review by admin" },
-      { date: "23 Oct, 3:30 PM", event: "Owner contacted for clarification" },
-    ],
-  },
-  {
-    id: 3,
-    subject: "Incorrect utility charge",
-    tenant: "Nafis Ahmed",
-    property: "Uttara Garden House",
-    submitted: "18 Oct 2025",
-    description: "The October statement includes a duplicate water charge.",
-    attachment: "october-statement.jpg",
-    status: "Resolved",
-    history: [
-      { date: "18 Oct, 11:05 AM", event: "Complaint submitted by tenant" },
-      { date: "19 Oct, 9:30 AM", event: "Marked in review by admin" },
-      { date: "20 Oct, 4:18 PM", event: "Duplicate charge removed" },
-      { date: "20 Oct, 4:20 PM", event: "Complaint resolved" },
-    ],
-  },
-]
-
-function complaintVariant(status: ComplaintStatus) {
-  if (status === "Resolved") return "success" as const
-  if (status === "In Review") return "brand" as const
-  return "warning" as const
+function label(value: string) {
+  return value
+    .replace("_", " ")
+    .replace(/\b\w/g, (letter) => letter.toUpperCase())
 }
 
-function ComplaintDrawer({
-  complaint,
-  onClose,
-  onUpdate,
-}: {
-  complaint: Complaint
-  onClose: () => void
-  onUpdate: (status: ComplaintStatus) => void
-}) {
-  return (
-    <div className="admin-drawer-layer fixed inset-0">
-      <div className="admin-drawer-scrim absolute inset-0" aria-hidden="true" />
-      <aside
-        className="application-drawer relative ml-auto flex h-full flex-col bg-surface-bg"
-        role="dialog"
-        aria-modal="true"
-        aria-label={`Complaint ${complaint.id}`}
-      >
-        <div className="flex items-start justify-between gap-lg border-b border-border-primary p-xl">
-          <div>
-            <div className="text-heading text-text-primary">
-              Complaint Details
-            </div>
-            <div className="mt-xs text-video-title text-text-secondary">
-              CMP-{complaint.id.toString().padStart(4, "0")}
-            </div>
-          </div>
-          <Button variant="subtle" size="small" onClick={onClose}>
-            Close
-          </Button>
-        </div>
-
-        <div className="min-h-0 flex-1 overflow-y-auto p-xl">
-          <Badge
-            label={complaint.status}
-            variant={complaintVariant(complaint.status)}
-            className={
-              complaint.status === "In Review" ? "status-assigned" : undefined
-            }
-          />
-          <div className="mt-lg text-heading text-text-primary">
-            {complaint.subject}
-          </div>
-          <div className="mt-xs text-label-sm text-text-secondary">
-            {complaint.tenant} · {complaint.property}
-          </div>
-
-          <div className="mt-2xl rounded-corner-md bg-bg-faint p-xl text-label-sm text-text-secondary">
-            {complaint.description}
-          </div>
-
-          {complaint.attachment ? (
-            <div className="mt-xl rounded-corner-md border border-border-primary p-xl">
-              <div className="text-video-title text-text-secondary">
-                Attachment
-              </div>
-              <div className="mt-xs text-label-sm text-text-primary">
-                {complaint.attachment}
-              </div>
-            </div>
-          ) : null}
-
-          <div className="mt-2xl">
-            <div className="text-label text-text-primary">History log</div>
-            <div className="complaint-history mt-xl">
-              {complaint.history.map((item) => (
-                <div
-                  key={`${item.date}-${item.event}`}
-                  className="history-item"
-                >
-                  <div className="history-dot" />
-                  <div>
-                    <div className="text-label-sm text-text-primary">
-                      {item.event}
-                    </div>
-                    <div className="mt-xs text-video-title text-text-secondary">
-                      {item.date}
-                    </div>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-        </div>
-
-        <div className="border-t border-border-primary p-xl">
-          {complaint.status === "Resolved" ? (
-            <Button variant="neutral" className="w-full" onClick={onClose}>
-              Done
-            </Button>
-          ) : (
-            <div className="flex gap-md">
-              <Button
-                variant="neutral"
-                className="flex-1"
-                disabled={complaint.status === "In Review"}
-                onClick={() => onUpdate("In Review")}
-              >
-                Mark in review
-              </Button>
-              <Button
-                variant="primary"
-                className="flex-1"
-                onClick={() => onUpdate("Resolved")}
-              >
-                Resolve
-              </Button>
-            </div>
-          )}
-        </div>
-      </aside>
-    </div>
-  )
-}
-
-function TenantComplaints() {
-  const [complaints, setComplaints] = useState(initialComplaints.slice(0, 2))
+export default function ComplaintsScreen({ role }: { role: Role }) {
+  const [complaints, setComplaints] = useState<Complaint[]>([])
+  const [contexts, setContexts] = useState<Array<{
+    value: string
+    label: string
+  }>>([])
+  const [propertyId, setPropertyId] = useState("")
   const [subject, setSubject] = useState("")
   const [description, setDescription] = useState("")
-  const [attachment, setAttachment] = useState("")
+  const [status, setStatus] = useState<Complaint["status"]>("submitted")
+  const [replies, setReplies] = useState<Record<string, string>>({})
+  const [loading, setLoading] = useState(true)
+  const [saving, setSaving] = useState(false)
+  const [error, setError] = useState<string | null>(null)
+  const [success, setSuccess] = useState<string | null>(null)
 
-  const chooseAttachment = async () => {
-    const picker = (window as Window & {
-      showOpenFilePicker?: (options: {
-        multiple: boolean
-        types: Array<{
-          description: string
-          accept: Record<string, string[]>
-        }>
-      }) => Promise<Array<{ getFile: () => Promise<File> }>>
-    }).showOpenFilePicker
-    if (!picker) return
+  const load = async () => {
+    setLoading(true)
+    const { data: userData, error: userError } = await supabase.auth.getUser()
+    if (userError || !userData.user) {
+      setError("Please sign in again to view complaints.")
+      setLoading(false)
+      return
+    }
+    const complaintResult = await supabase
+      .from("complaints")
+      .select(
+        "id, subject, description, status, admin_reply, created_at, tenant_id, properties(title, city), profiles!complaints_tenant_id_fkey(full_name)",
+      )
+      .order("created_at", { ascending: false })
+    if (complaintResult.error)
+      setError(`Unable to load complaints: ${complaintResult.error.message}`)
+    else
+      setComplaints(
+        (complaintResult.data ?? []).map((item) => ({
+          ...item,
+          properties: Array.isArray(item.properties)
+            ? item.properties[0]
+            : item.properties,
+          profiles: Array.isArray(item.profiles)
+            ? item.profiles[0]
+            : item.profiles,
+        })) as Complaint[],
+      )
+    if (role === "Tenant") {
+      const { data } = await supabase
+        .from("applications")
+        .select("property_id, properties(title, city)")
+        .eq("tenant_id", userData.user.id)
+        .in("status", ["pending", "approved"])
+      setContexts(
+        (data ?? []).map((item) => {
+          const property = Array.isArray(item.properties)
+            ? item.properties[0]
+            : item.properties
+          return {
+            value: item.property_id,
+            label: property
+              ? `${property.title}, ${property.city}`
+              : item.property_id,
+          }
+        }),
+      )
+    }
+    setLoading(false)
+  }
 
-    try {
-      const [handle] = await picker({
-        multiple: false,
-        types: [
-          {
-            description: "Complaint attachment",
-            accept: {
-              "application/pdf": [".pdf"],
-              "image/*": [".jpg", ".jpeg", ".png"],
-            },
-          },
-        ],
-      })
-      setAttachment((await handle.getFile()).name)
-    } catch {
-      // Closing the system picker is an expected no-op.
+  useEffect(() => {
+    void load()
+  }, [role])
+
+  const submit = async () => {
+    setError(null)
+    setSuccess(null)
+    if (!subject.trim() || !description.trim() || !propertyId) {
+      setError("Choose a property and provide a subject and description.")
+      return
+    }
+    const { data: userData } = await supabase.auth.getUser()
+    if (!userData.user) {
+      setError("Please sign in again before submitting.")
+      return
+    }
+    setSaving(true)
+    const { error: insertError } = await supabase.from("complaints").insert({
+      tenant_id: userData.user.id,
+      property_id: propertyId,
+      subject: subject.trim(),
+      description: description.trim(),
+    })
+    setSaving(false)
+    if (insertError)
+      setError(`Unable to submit complaint: ${insertError.message}`)
+    else {
+      setSubject("")
+      setDescription("")
+      setSuccess("Complaint submitted.")
+      await load()
     }
   }
 
-  const submit = () => {
-    setComplaints((current) => [
-      {
-        id: Date.now(),
-        subject: subject || "New complaint",
-        tenant: "Araf Rahman",
-        property: "Lakeview Heights, Flat 4B",
-        submitted: "Today",
-        description,
-        attachment,
-        status: "Submitted",
-        history: [{ date: "Today", event: "Complaint submitted by tenant" }],
-      },
-      ...current,
-    ])
-    setSubject("")
-    setDescription("")
-    setAttachment("")
+  const updateComplaint = async (
+    id: string,
+    nextStatus: Complaint["status"],
+  ) => {
+    setStatus(nextStatus)
+    setError(null)
+    setSuccess(null)
+    const { error: updateError } = await supabase
+      .from("complaints")
+      .update({
+        status: nextStatus,
+        admin_reply: replies[id]?.trim() || null,
+        resolved_at:
+          nextStatus === "resolved" ? new Date().toISOString() : null,
+      })
+      .eq("id", id)
+    if (updateError)
+      setError(`Unable to update complaint: ${updateError.message}`)
+    else {
+      setSuccess("Complaint updated and the tenant was notified.")
+      await load()
+    }
+  }
+
+  const replyToComplaint = async (complaint: Complaint) => {
+    setError(null)
+    setSuccess(null)
+    const reply = replies[complaint.id]?.trim()
+    if (!reply) {
+      setError("Enter a reply before sending it.")
+      return
+    }
+    const { error: updateError } = await supabase
+      .from("complaints")
+      .update({ admin_reply: reply })
+      .eq("id", complaint.id)
+    if (updateError) setError(`Unable to send reply: ${updateError.message}`)
+    else {
+      setSuccess("Reply sent and the tenant was notified.")
+      await load()
+    }
   }
 
   return (
@@ -252,227 +176,156 @@ function TenantComplaints() {
       <div>
         <div className="text-title text-text-primary">Complaints</div>
         <div className="mt-xs text-label-sm text-text-secondary">
-          Raise a formal concern and track its resolution.
+          Track formal concerns with persistent Supabase records.
         </div>
       </div>
-
-      <div className="complaints-layout">
+      {error ? (
+        <div
+          className="rounded-corner-md bg-danger-faint p-lg text-label-sm text-danger"
+          role="alert"
+        >
+          {error}
+        </div>
+      ) : null}
+      {success ? (
+        <div
+          className="rounded-corner-md bg-success-faint p-lg text-label-sm text-success"
+          role="status"
+        >
+          {success}
+        </div>
+      ) : null}
+      {role === "Tenant" ? (
         <section className="dashboard-card rounded-corner-lg border border-border-primary bg-surface-bg p-xl">
           <div className="text-heading text-text-primary">
             Submit a complaint
           </div>
-          <div className="mt-xl flex flex-col gap-xl">
-            <InputField
-              label="Subject"
-              placeholder="Brief complaint subject"
-              value={subject}
-              onChange={setSubject}
+          <div className="mt-xl flex flex-col gap-lg">
+            <SelectField
+              label="Property"
+              options={contexts}
+              value={propertyId}
+              onChange={setPropertyId}
             />
+            <InputField label="Subject" value={subject} onChange={setSubject} />
             <TextareaField
               label="Description"
-              placeholder="Describe what happened and the outcome you expect"
-              rows={6}
               value={description}
               onChange={setDescription}
+              rows={4}
             />
-            <div>
-              <div className="mb-lg text-label text-text-primary">
-                Attachment
-              </div>
-              <div className="rounded-corner-md bg-bg-faint p-xl">
-                <div className="text-label-sm text-text-primary">
-                  {attachment || "No attachment selected"}
-                </div>
-                <div className="mt-xs text-video-title text-text-secondary">
-                  PDF, JPG, or PNG
-                </div>
-                <Button
-                  variant="neutral"
-                  size="small"
-                  className="mt-lg"
-                  onClick={chooseAttachment}
-                >
-                  Choose attachment
-                </Button>
-              </div>
-            </div>
-            <Button variant="primary" onClick={submit}>
-              Submit complaint
+            <Button
+              variant="primary"
+              disabled={saving}
+              onClick={() => void submit()}
+            >
+              {saving ? "Submitting..." : "Submit complaint"}
             </Button>
           </div>
         </section>
-
-        <section>
-          <div className="mb-lg text-heading text-text-primary">
-            Your complaints
+      ) : null}
+      <section className="dashboard-card overflow-hidden rounded-corner-lg border border-border-primary bg-surface-bg">
+        {loading ? (
+          <div className="p-2xl text-center text-label-sm text-text-secondary">
+            Loading complaints...
           </div>
-          <div className="flex flex-col gap-xl">
-            {complaints.map((complaint) => (
-              <article
-                key={complaint.id}
-                className="dashboard-card rounded-corner-lg border border-border-primary bg-surface-bg p-xl"
-              >
-                <div className="flex items-start justify-between gap-lg">
-                  <div>
-                    <div className="text-label text-text-primary">
-                      {complaint.subject}
-                    </div>
-                    <div className="mt-xs text-video-title text-text-secondary">
-                      Submitted {complaint.submitted}
-                    </div>
-                  </div>
-                  <Badge
-                    label={complaint.status}
-                    variant={complaintVariant(complaint.status)}
-                    className={
-                      complaint.status === "In Review"
-                        ? "status-assigned"
-                        : undefined
-                    }
-                  />
-                </div>
-                <div className="mt-lg text-label-sm text-text-secondary">
-                  {complaint.description}
-                </div>
-              </article>
-            ))}
+        ) : complaints.length === 0 ? (
+          <div className="p-2xl text-center text-label-sm text-text-secondary">
+            No complaints found.
           </div>
-        </section>
-      </div>
-    </div>
-  )
-}
-
-function AdminComplaints() {
-  const [complaints, setComplaints] = useState(initialComplaints)
-  const [filter, setFilter] = useState("all")
-  const [selectedId, setSelectedId] = useState<number | null>(null)
-  const selected =
-    complaints.find((complaint) => complaint.id === selectedId) ?? null
-  const filtered = useMemo(
-    () =>
-      complaints.filter(
-        (complaint) =>
-          filter === "all" ||
-          complaint.status.toLowerCase().replace(" ", "-") === filter,
-      ),
-    [complaints, filter],
-  )
-
-  const update = (status: ComplaintStatus) => {
-    setComplaints((current) =>
-      current.map((complaint) =>
-        complaint.id === selectedId
-          ? {
-              ...complaint,
-              status,
-              history: [
-                ...complaint.history,
-                {
-                  date: "Today",
-                  event:
-                    status === "Resolved"
-                      ? "Complaint resolved by admin"
-                      : "Marked in review by admin",
-                },
-              ],
-            }
-          : complaint,
-      ),
-    )
-    setSelectedId(null)
-  }
-
-  return (
-    <>
-      <div className="rent-page-content flex flex-col gap-2xl p-xl md:p-2xl">
-        <div className="flex flex-col gap-xl sm:flex-row sm:items-end sm:justify-between">
-          <div>
-            <div className="text-title text-text-primary">Complaints</div>
-            <div className="mt-xs text-label-sm text-text-secondary">
-              Review tenant concerns and maintain a resolution history.
-            </div>
-          </div>
-          <div className="complaint-filter">
-            <SelectField
-              label="Status"
-              options={[
-                { value: "all", label: "All statuses" },
-                { value: "submitted", label: "Submitted" },
-                { value: "in-review", label: "In Review" },
-                { value: "resolved", label: "Resolved" },
-              ]}
-              value={filter}
-              onChange={setFilter}
-            />
-          </div>
-        </div>
-
-        <section className="dashboard-card overflow-hidden rounded-corner-lg border border-border-primary bg-surface-bg">
+        ) : (
           <div className="overflow-x-auto">
-            <table className="rent-tracking-table w-full">
+            <table className="admin-table w-full">
               <thead>
                 <tr>
                   <th>Subject</th>
                   <th>Tenant</th>
                   <th>Property</th>
-                  <th>Submitted</th>
                   <th>Status</th>
-                  <th>
-                    <span className="sr-only">Actions</span>
-                  </th>
+                  {role === "Admin" ? <th>Admin response</th> : null}
                 </tr>
               </thead>
               <tbody>
-                {filtered.map((complaint) => (
+                {complaints.map((complaint) => (
                   <tr key={complaint.id}>
-                    <td data-label="Subject">{complaint.subject}</td>
-                    <td data-label="Tenant">{complaint.tenant}</td>
-                    <td data-label="Property">{complaint.property}</td>
-                    <td data-label="Submitted">{complaint.submitted}</td>
+                    <td data-label="Subject">
+                      <div className="text-label-sm text-text-primary">
+                        {complaint.subject}
+                      </div>
+                      <div className="text-video-title text-text-secondary">
+                        {complaint.description}
+                      </div>
+                    </td>
+                    <td data-label="Tenant">
+                      {complaint.profiles?.full_name ?? "Tenant"}
+                    </td>
+                    <td data-label="Property">
+                      {complaint.properties?.title ?? "Unavailable"}
+                    </td>
                     <td data-label="Status">
                       <Badge
-                        label={complaint.status}
-                        variant={complaintVariant(complaint.status)}
-                        className={
-                          complaint.status === "In Review"
-                            ? "status-assigned"
-                            : undefined
+                        label={label(complaint.status)}
+                        variant={
+                          complaint.status === "resolved"
+                            ? "success"
+                            : complaint.status === "in_review"
+                              ? "brand"
+                              : "warning"
                         }
                       />
+                      {role === "Tenant" && complaint.admin_reply ? (
+                        <div className="mt-xs text-video-title text-text-secondary">
+                          Reply: {complaint.admin_reply}
+                        </div>
+                      ) : null}
                     </td>
-                    <td data-label="Action">
-                      <Button
-                        variant="neutral"
-                        size="small"
-                        onClick={() => setSelectedId(complaint.id)}
-                      >
-                        View details
-                      </Button>
-                    </td>
+                    {role === "Admin" ? (
+                      <td data-label="Admin response">
+                        <SelectField
+                          label="Status"
+                          options={[
+                            { value: "submitted", label: "Submitted" },
+                            { value: "in_review", label: "In review" },
+                            { value: "resolved", label: "Resolved" },
+                          ]}
+                          value={complaint.status}
+                          onChange={(value) =>
+                            void updateComplaint(
+                              complaint.id,
+                              value as Complaint["status"],
+                            )
+                          }
+                        />
+                        <TextareaField
+                          label="Reply"
+                          rows={2}
+                          placeholder="Reply to tenant"
+                          value={
+                            replies[complaint.id] ?? complaint.admin_reply ?? ""
+                          }
+                          onChange={(value) =>
+                            setReplies((current) => ({
+                              ...current,
+                              [complaint.id]: value,
+                            }))
+                          }
+                        />
+                        <Button
+                          variant="subtle"
+                          size="small"
+                          onClick={() => void replyToComplaint(complaint)}
+                        >
+                          Send reply
+                        </Button>
+                      </td>
+                    ) : null}
                   </tr>
                 ))}
               </tbody>
             </table>
           </div>
-        </section>
-      </div>
-
-      {selected ? (
-        <ComplaintDrawer
-          complaint={selected}
-          onClose={() => setSelectedId(null)}
-          onUpdate={update}
-        />
-      ) : null}
-    </>
+        )}
+      </section>
+    </div>
   )
-}
-
-export default function ComplaintsScreen({
-  role,
-}: {
-  role: "Tenant" | "Admin"
-}) {
-  return role === "Tenant" ? <TenantComplaints /> : <AdminComplaints />
 }
