@@ -30,7 +30,6 @@ export default function ComplaintsScreen({ role }: { role: Role }) {
   const [propertyId, setPropertyId] = useState("")
   const [subject, setSubject] = useState("")
   const [description, setDescription] = useState("")
-  const [status, setStatus] = useState<Complaint["status"]>("submitted")
   const [replies, setReplies] = useState<Record<string, string>>({})
   const [loading, setLoading] = useState(true)
   const [saving, setSaving] = useState(false)
@@ -114,7 +113,6 @@ export default function ComplaintsScreen({ role }: { role: Role }) {
   }
 
   const updateComplaint = async (id: string, nextStatus: Complaint["status"]) => {
-    setStatus(nextStatus)
     setError(null)
     setSuccess(null)
     const { error: updateError } = await supabase

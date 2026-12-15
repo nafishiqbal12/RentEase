@@ -29,13 +29,11 @@ function ApplicantDrawer({
   applicant,
   onClose,
   onDecision,
-  onCreateLease,
   saving,
 }: {
   applicant: Applicant
   onClose: () => void
   onDecision: (status: "approved" | "rejected") => void
-  onCreateLease: () => void
   saving: boolean
 }) {
   return (
@@ -386,10 +384,6 @@ export default function OwnerApplications({ ownerId }: { ownerId: string }) {
           applicant={selected}
           onClose={() => setSelectedId(null)}
           onDecision={(status) => void decide(status)}
-          onCreateLease={() => {
-            setSelectedId(null)
-            setLeaseApplicant(selected)
-          }}
           saving={saving}
         />
       ) : null}

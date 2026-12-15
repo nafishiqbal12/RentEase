@@ -25,7 +25,6 @@ import {
   Grid3X3,
   House,
   LayoutDashboard,
-  Lightbulb,
   LogOut,
   Mail,
   MapPin,
@@ -805,6 +804,7 @@ function TenantDashboard({
     status: string
   }
 
+  const [now] = useState(Date.now)
   const [lease, setLease] = useState<TenantLease | null>(null)
   const [payments, setPayments] = useState<TenantPayment[]>([])
   const [applications, setApplications] = useState<
@@ -926,9 +926,7 @@ function TenantDashboard({
   const daysUntilPayment = outstandingPayment?.due_date
     ? Math.max(
         0,
-        Math.ceil(
-          (new Date(`${outstandingPayment.due_date}T00:00:00`).getTime() - Date.now()) / 86400000,
-        ),
+        Math.ceil((new Date(`${outstandingPayment.due_date}T00:00:00`).getTime() - now) / 86400000),
       )
     : null
   const stats = [

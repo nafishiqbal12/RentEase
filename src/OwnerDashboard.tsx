@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react"
-import { Badge, Button } from "@figma/astraui"
+import { Badge } from "@figma/astraui"
 import { supabase } from "./lib/supabase"
 
 type ApplicationStatus = "Pending" | "Approved" | "Rejected"
@@ -190,7 +190,6 @@ export default function OwnerDashboard({ ownerId }: { ownerId: string }) {
     ? ((currentMonthIncome - previousMonthIncome) / previousMonthIncome) * 100
     : 0
   const activeLeases = leases.filter((lease) => lease.status === "active")
-  const tenantCount = new Set(activeLeases.map((lease) => lease.tenant_id)).size
   const occupancy = properties.length
     ? Math.round((activeLeases.length / properties.length) * 100)
     : 0

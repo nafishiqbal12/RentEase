@@ -67,10 +67,6 @@ function formatRent(value: number) {
   return `৳${Number(value).toLocaleString("en-BD")}`
 }
 
-function normalizeRelation<T>(relation: T | T[] | null | undefined): T | null {
-  return Array.isArray(relation) ? (relation[0] ?? null) : (relation ?? null)
-}
-
 function AgreementCard({ lease }: { lease: Lease }) {
   const canPrint = Boolean(
     lease.property &&
