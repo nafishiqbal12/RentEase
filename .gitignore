@@ -13,3 +13,26 @@ vite.config.*.timestamp-*
 logs/
 *.log
 .tmp-*
+
+# Secrets and keys
+*.pem
+*.key
+id_rsa*
+id_ed25519*
+kubeconfig
+.npmrc
+
+# Terraform
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfplan
+crash.log
+terraform.tfvars
+*.auto.tfvars
+!*.tfvars.example
+
+# Test output
+coverage/
+playwright-report/
+test-results/
