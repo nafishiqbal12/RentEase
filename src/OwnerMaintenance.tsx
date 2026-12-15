@@ -30,10 +30,10 @@ function label(value: string) {
 
 function variant(status: Request["status"]) {
   return status === "completed"
-    ? "success" as const
+    ? ("success" as const)
     : status === "pending"
-      ? "warning" as const
-      : "brand" as const
+      ? ("warning" as const)
+      : ("brand" as const)
 }
 
 export default function OwnerMaintenance() {
@@ -60,19 +60,14 @@ export default function OwnerMaintenance() {
       )
       .eq("properties.owner_id", userData.user.id)
       .order("created_at", { ascending: false })
-    if (queryError)
-      setError(`Unable to load maintenance requests: ${queryError.message}`)
+    if (queryError) setError(`Unable to load maintenance requests: ${queryError.message}`)
     else {
       setError(null)
       setRequests(
         (data ?? []).map((item) => ({
           ...item,
-          properties: Array.isArray(item.properties)
-            ? item.properties[0]
-            : item.properties,
-          profiles: Array.isArray(item.profiles)
-            ? item.profiles[0]
-            : item.profiles,
+          properties: Array.isArray(item.properties) ? item.properties[0] : item.properties,
+          profiles: Array.isArray(item.profiles) ? item.profiles[0] : item.profiles,
         })) as Request[],
       )
     }
@@ -102,8 +97,7 @@ export default function OwnerMaintenance() {
       })
       .eq("id", id)
     setSavingId(null)
-    if (updateError)
-      setError(`Unable to update request: ${updateError.message}`)
+    if (updateError) setError(`Unable to update request: ${updateError.message}`)
     else {
       setSuccess("Maintenance request updated.")
       await load()
@@ -166,9 +160,7 @@ export default function OwnerMaintenance() {
                         className="text-left"
                         onClick={() => setSelectedRequest(request)}
                       >
-                        <div className="text-label-sm text-text-primary">
-                          {request.title}
-                        </div>
+                        <div className="text-label-sm text-text-primary">{request.title}</div>
                         <div className="text-video-title text-text-secondary">
                           {request.description}
                         </div>
@@ -179,15 +171,10 @@ export default function OwnerMaintenance() {
                         ? `${request.properties.title}, ${request.properties.city}`
                         : "Unavailable"}
                     </td>
-                    <td data-label="Tenant">
-                      {request.profiles?.full_name ?? "Tenant"}
-                    </td>
+                    <td data-label="Tenant">{request.profiles?.full_name ?? "Tenant"}</td>
                     <td data-label="Urgency">{label(request.urgency)}</td>
                     <td data-label="Status">
-                      <Badge
-                        label={label(request.status)}
-                        variant={variant(request.status)}
-                      />
+                      <Badge label={label(request.status)} variant={variant(request.status)} />
                     </td>
                     <td data-label="Owner note">
                       <input
@@ -208,10 +195,7 @@ export default function OwnerMaintenance() {
                         options={statuses}
                         value={request.status}
                         onChange={(value) =>
-                          void updateStatus(
-                            request.id,
-                            value as Request["status"],
-                          )
+                          void updateStatus(request.id, value as Request["status"])
                         }
                         disabled={savingId === request.id}
                       />
@@ -232,19 +216,12 @@ export default function OwnerMaintenance() {
           >
             <div className="flex items-start justify-between gap-lg">
               <div>
-                <div className="text-title text-text-primary">
-                  {selectedRequest.title}
-                </div>
+                <div className="text-title text-text-primary">{selectedRequest.title}</div>
                 <div className="mt-xs text-label-sm text-text-secondary">
-                  {label(selectedRequest.status)} ·{" "}
-                  {label(selectedRequest.urgency)} priority
+                  {label(selectedRequest.status)} · {label(selectedRequest.urgency)} priority
                 </div>
               </div>
-              <Button
-                variant="subtle"
-                size="small"
-                onClick={() => setSelectedRequest(null)}
-              >
+              <Button variant="subtle" size="small" onClick={() => setSelectedRequest(null)}>
                 Close
               </Button>
             </div>

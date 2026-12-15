@@ -1,12 +1,5 @@
 import { type DragEvent, type KeyboardEvent, useEffect, useState } from "react"
-import {
-  Badge,
-  Button,
-  Checkbox,
-  InputField,
-  SelectField,
-  TextareaField,
-} from "@figma/astraui"
+import { Badge, Button, Checkbox, InputField, SelectField, TextareaField } from "@figma/astraui"
 import { supabase } from "./lib/supabase"
 
 type ListingStatus = "Pending Verification" | "Approved" | "Rejected" | "Rented"
@@ -170,9 +163,7 @@ function MyProperties({
               <div className="p-xl">
                 <div className="flex items-start justify-between gap-lg">
                   <div className="min-w-0">
-                    <div className="text-label text-text-primary">
-                      {listing.title}
-                    </div>
+                    <div className="text-label text-text-primary">{listing.title}</div>
                     <div className="mt-xs text-video-title text-text-secondary">
                       {listing.location}
                     </div>
@@ -180,17 +171,11 @@ function MyProperties({
                   <Badge
                     label={listing.status}
                     variant={listingVariant(listing.status)}
-                    className={
-                      listing.status === "Rented"
-                        ? "status-assigned"
-                        : undefined
-                    }
+                    className={listing.status === "Rented" ? "status-assigned" : undefined}
                   />
                 </div>
 
-                <div className="mt-lg text-heading text-brand-dark">
-                  {listing.rent}
-                </div>
+                <div className="mt-lg text-heading text-brand-dark">{listing.rent}</div>
 
                 <div className="mt-xl flex gap-md border-t border-border-secondary pt-lg">
                   <Button
@@ -257,25 +242,17 @@ function AddProperty({
 }) {
   const [step, setStep] = useState(1)
   const [submitted, setSubmitted] = useState(false)
-  const [propertyType, setPropertyType] = useState(
-    editing?.propertyType ?? "apartment",
-  )
+  const [propertyType, setPropertyType] = useState(editing?.propertyType ?? "apartment")
   const [title, setTitle] = useState(editing?.title ?? "")
   const [location, setLocation] = useState(editing?.location ?? "")
   const [beds, setBeds] = useState(String(editing?.bedrooms ?? 0))
   const [baths, setBaths] = useState(String(editing?.bathrooms ?? 0))
-  const [size, setSize] = useState(
-    editing?.sizeSqFt ? String(editing.sizeSqFt) : "",
-  )
-  const [rent, setRent] = useState(
-    editing?.monthlyRent ? String(editing.monthlyRent) : "",
-  )
+  const [size, setSize] = useState(editing?.sizeSqFt ? String(editing.sizeSqFt) : "")
+  const [rent, setRent] = useState(editing?.monthlyRent ? String(editing.monthlyRent) : "")
   const [deposit, setDeposit] = useState(
     editing?.securityDeposit ? String(editing.securityDeposit) : "",
   )
-  const [availability, setAvailability] = useState(
-    editing?.availabilityDate ?? "",
-  )
+  const [availability, setAvailability] = useState(editing?.availabilityDate ?? "")
   const [description, setDescription] = useState(editing?.description ?? "")
   const [amenities, setAmenities] = useState<string[]>([
     ...(editing?.amenities ?? ["Lift", "24/7 Security"]),
@@ -286,9 +263,7 @@ function AddProperty({
 
   const toggleAmenity = (amenity: string, selected: boolean) => {
     setAmenities((current) =>
-      selected
-        ? [...new Set([...current, amenity])]
-        : current.filter((item) => item !== amenity),
+      selected ? [...new Set([...current, amenity])] : current.filter((item) => item !== amenity),
     )
   }
 
@@ -298,15 +273,10 @@ function AddProperty({
       (file) => !file.type.startsWith("image/") || file.size > 10 * 1024 * 1024,
     )
     if (invalidFile) {
-      setSubmitError(
-        `${invalidFile.name} is not a supported image or exceeds the 10 MB limit.`,
-      )
+      setSubmitError(`${invalidFile.name} is not a supported image or exceeds the 10 MB limit.`)
     }
     const nextPreviews = selectedFiles
-      .filter(
-        (file) =>
-          file.type.startsWith("image/") && file.size <= 10 * 1024 * 1024,
-      )
+      .filter((file) => file.type.startsWith("image/") && file.size <= 10 * 1024 * 1024)
       .map((file) => ({
         name: file.name,
         url: URL.createObjectURL(file),
@@ -317,15 +287,17 @@ function AddProperty({
   }
 
   const browseFiles = async () => {
-    const picker = (window as Window & {
-      showOpenFilePicker?: (options: {
-        multiple: boolean
-        types: Array<{
-          description: string
-          accept: Record<string, string[]>
-        }>
-      }) => Promise<Array<{ getFile: () => Promise<File> }>>
-    }).showOpenFilePicker
+    const picker = (
+      window as Window & {
+        showOpenFilePicker?: (options: {
+          multiple: boolean
+          types: Array<{
+            description: string
+            accept: Record<string, string[]>
+          }>
+        }) => Promise<Array<{ getFile: () => Promise<File> }>>
+      }
+    ).showOpenFilePicker
 
     if (!picker) return
 
@@ -369,8 +341,7 @@ function AddProperty({
     ] as const
     const invalidNumber = numericFields.find(
       ([, value, minimum]) =>
-        value !== "" &&
-        (!Number.isFinite(Number(value)) || Number(value) < minimum),
+        value !== "" && (!Number.isFinite(Number(value)) || Number(value) < minimum),
     )
     if (!title.trim() || !location.trim()) {
       setSubmitError("Listing title and location are required.")
@@ -404,15 +375,11 @@ function AddProperty({
         availability,
         description: description.trim(),
         amenities,
-        imageFiles: previews.flatMap((preview) =>
-          preview.file ? [preview.file] : [],
-        ),
+        imageFiles: previews.flatMap((preview) => (preview.file ? [preview.file] : [])),
       })
       setSubmitted(true)
     } catch (error) {
-      setSubmitError(
-        error instanceof Error ? error.message : "Unable to save property.",
-      )
+      setSubmitError(error instanceof Error ? error.message : "Unable to save property.")
     } finally {
       setSubmitting(false)
     }
@@ -425,9 +392,7 @@ function AddProperty({
           <div className="mx-auto flex items-center justify-center">
             <Badge label="Submitted" variant="success" />
           </div>
-          <div className="mt-xl text-title text-text-primary">
-            Property submitted successfully
-          </div>
+          <div className="mt-xl text-title text-text-primary">Property submitted successfully</div>
           <div className="mt-md text-label-sm text-text-secondary">
             {editing
               ? "Your property changes were saved."
@@ -461,9 +426,7 @@ function AddProperty({
         <div className="dashboard-card mt-2xl rounded-corner-lg border border-border-primary bg-surface-bg p-xl md:p-2xl">
           {step === 1 ? (
             <div>
-              <div className="text-heading text-text-primary">
-                Basic Information
-              </div>
+              <div className="text-heading text-text-primary">Basic Information</div>
               <div className="mt-xs text-video-title text-text-secondary">
                 Tell tenants about the property.
               </div>
@@ -493,18 +456,8 @@ function AddProperty({
                     onChange={setLocation}
                   />
                 </div>
-                <InputField
-                  type="number"
-                  label="Bedrooms"
-                  value={beds}
-                  onChange={setBeds}
-                />
-                <InputField
-                  type="number"
-                  label="Bathrooms"
-                  value={baths}
-                  onChange={setBaths}
-                />
+                <InputField type="number" label="Bedrooms" value={beds} onChange={setBeds} />
+                <InputField type="number" label="Bathrooms" value={baths} onChange={setBaths} />
                 <div className="sm:col-span-2">
                   <InputField
                     type="number"
@@ -521,9 +474,7 @@ function AddProperty({
 
           {step === 2 ? (
             <div>
-              <div className="text-heading text-text-primary">
-                Pricing and Availability
-              </div>
+              <div className="text-heading text-text-primary">Pricing and Availability</div>
               <div className="mt-xs text-video-title text-text-secondary">
                 Set clear rental terms for applicants.
               </div>
@@ -556,16 +507,12 @@ function AddProperty({
 
           {step === 3 ? (
             <div>
-              <div className="text-heading text-text-primary">
-                Amenities and Description
-              </div>
+              <div className="text-heading text-text-primary">Amenities and Description</div>
               <div className="mt-xs text-video-title text-text-secondary">
                 Highlight what makes this property stand out.
               </div>
               <div className="mt-xl">
-                <div className="mb-lg text-label text-text-primary">
-                  Amenities
-                </div>
+                <div className="mb-lg text-label text-text-primary">Amenities</div>
                 <div className="grid grid-cols-1 gap-md sm:grid-cols-2">
                   {[
                     "Parking",
@@ -588,9 +535,7 @@ function AddProperty({
                       <Checkbox
                         label={amenity}
                         defaultChecked={amenities.includes(amenity)}
-                        onChange={(selected) =>
-                          toggleAmenity(amenity, selected)
-                        }
+                        onChange={(selected) => toggleAmenity(amenity, selected)}
                       />
                     </div>
                   ))}
@@ -610,9 +555,7 @@ function AddProperty({
 
           {step === 4 ? (
             <div>
-              <div className="text-heading text-text-primary">
-                Photos and Video
-              </div>
+              <div className="text-heading text-text-primary">Photos and Video</div>
               <div className="mt-xs text-video-title text-text-secondary">
                 Add clear, recent media. The first photo becomes the cover.
               </div>
@@ -660,11 +603,7 @@ function AddProperty({
                           alt={preview.name}
                         />
                       ) : (
-                        <video
-                          className="h-full w-full object-cover"
-                          src={preview.url}
-                          muted
-                        />
+                        <video className="h-full w-full object-cover" src={preview.url} muted />
                       )}
                     </div>
                   ))}
@@ -689,16 +628,8 @@ function AddProperty({
                 Continue
               </Button>
             ) : (
-              <Button
-                variant="primary"
-                onClick={() => void submitListing()}
-                disabled={submitting}
-              >
-                {submitting
-                  ? "Saving..."
-                  : editing
-                    ? "Save changes"
-                    : "Submit for verification"}
+              <Button variant="primary" onClick={() => void submitListing()} disabled={submitting}>
+                {submitting ? "Saving..." : editing ? "Save changes" : "Submit for verification"}
               </Button>
             )}
           </div>
@@ -814,25 +745,22 @@ export default function OwnerProperties({ ownerId }: { ownerId: string }) {
         throw new Error(`Unable to upload ${file.name}: ${uploadError.message}`)
       }
 
-      const { data: publicUrl } = supabase.storage
-        .from(propertyImageBucket)
-        .getPublicUrl(path)
+      const { data: publicUrl } = supabase.storage.from(propertyImageBucket).getPublicUrl(path)
       uploadedUrls.push(publicUrl.publicUrl)
     }
 
     if (uploadedUrls.length > 0) {
-      const { data: propertyWithImages, error: imageUpdateError } =
-        await supabase
-          .from("properties")
-          .update({
-            image_urls: [...(savedProperty.image_urls ?? []), ...uploadedUrls],
-          })
-          .eq("id", savedProperty.id)
-          .eq("owner_id", ownerId)
-          .select(
-            "id, title, address, city, property_type, bedrooms, bathrooms, size_sq_ft, monthly_rent, security_deposit, availability_date, description, amenities, image_urls, status",
-          )
-          .single()
+      const { data: propertyWithImages, error: imageUpdateError } = await supabase
+        .from("properties")
+        .update({
+          image_urls: [...(savedProperty.image_urls ?? []), ...uploadedUrls],
+        })
+        .eq("id", savedProperty.id)
+        .eq("owner_id", ownerId)
+        .select(
+          "id, title, address, city, property_type, bedrooms, bathrooms, size_sq_ft, monthly_rent, security_deposit, availability_date, description, amenities, image_urls, status",
+        )
+        .single()
 
       if (imageUpdateError) {
         throw new Error(
@@ -845,9 +773,7 @@ export default function OwnerProperties({ ownerId }: { ownerId: string }) {
     const savedListing = toOwnerListing(savedProperty)
     setListings((current) =>
       editing
-        ? current.map((item) =>
-            item.id === savedListing.id ? savedListing : item,
-          )
+        ? current.map((item) => (item.id === savedListing.id ? savedListing : item))
         : [savedListing, ...current],
     )
   }
@@ -878,9 +804,7 @@ export default function OwnerProperties({ ownerId }: { ownerId: string }) {
         setEditing(listing)
         setShowForm(true)
       }}
-      onDelete={(id) =>
-        setListings((current) => current.filter((item) => item.id !== id))
-      }
+      onDelete={(id) => setListings((current) => current.filter((item) => item.id !== id))}
     />
   )
 }

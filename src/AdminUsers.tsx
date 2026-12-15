@@ -14,10 +14,10 @@ type User = {
 
 function roleVariant(role: string) {
   return role === "owner"
-    ? "brand" as const
+    ? ("brand" as const)
     : role === "admin"
-      ? "danger" as const
-      : "secondary" as const
+      ? ("danger" as const)
+      : ("secondary" as const)
 }
 
 export default function AdminUsers() {
@@ -52,8 +52,7 @@ export default function AdminUsers() {
       .update({ status: nextStatus })
       .eq("id", user.id)
     setSavingId(null)
-    if (updateError)
-      setError(`Unable to update account: ${updateError.message}`)
+    if (updateError) setError(`Unable to update account: ${updateError.message}`)
     else {
       setSuccess(`${user.full_name} is now ${nextStatus}.`)
       await load()
@@ -65,10 +64,7 @@ export default function AdminUsers() {
     const term = search.trim().toLowerCase()
     return (
       matchesRole &&
-      (!term ||
-        `${user.full_name} ${user.email} ${user.phone ?? ""}`
-          .toLowerCase()
-          .includes(term))
+      (!term || `${user.full_name} ${user.email} ${user.phone ?? ""}`.toLowerCase().includes(term))
     )
   })
   return (
@@ -144,35 +140,24 @@ export default function AdminUsers() {
                     <td data-label="Name">{user.full_name}</td>
                     <td data-label="Role">
                       <Badge
-                        label={
-                          user.role.charAt(0).toUpperCase() + user.role.slice(1)
-                        }
+                        label={user.role.charAt(0).toUpperCase() + user.role.slice(1)}
                         variant={roleVariant(user.role)}
                       />
                     </td>
                     <td data-label="Email">{user.email}</td>
                     <td data-label="Status">
                       <Badge
-                        label={
-                          user.status.charAt(0).toUpperCase() +
-                          user.status.slice(1)
-                        }
-                        variant={
-                          user.status === "active" ? "success" : "danger"
-                        }
+                        label={user.status.charAt(0).toUpperCase() + user.status.slice(1)}
+                        variant={user.status === "active" ? "success" : "danger"}
                       />
                     </td>
-                    <td data-label="Joined">
-                      {new Date(user.created_at).toLocaleDateString()}
-                    </td>
+                    <td data-label="Joined">{new Date(user.created_at).toLocaleDateString()}</td>
                     <td data-label="Action">
                       <Button
                         variant="neutral"
                         size="small"
                         disabled={savingId === user.id || user.role === "admin"}
-                        className={
-                          user.status === "active" ? "admin-reject-button" : ""
-                        }
+                        className={user.status === "active" ? "admin-reject-button" : ""}
                         onClick={() => void updateStatus(user)}
                       >
                         {user.status === "active" ? "Suspend" : "Activate"}

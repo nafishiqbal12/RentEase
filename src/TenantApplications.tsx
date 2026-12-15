@@ -70,8 +70,7 @@ function ApplyForm({
       .single()
       .then(({ data, error: queryError }) => {
         if (!active) return
-        if (queryError)
-          setError(`Unable to load this property: ${queryError.message}`)
+        if (queryError) setError(`Unable to load this property: ${queryError.message}`)
         else setProperty(data)
         setLoading(false)
       })
@@ -122,28 +121,18 @@ function ApplyForm({
   }
 
   if (loading) {
-    return (
-      <div className="p-2xl text-label-sm text-text-secondary">
-        Loading property...
-      </div>
-    )
+    return <div className="p-2xl text-label-sm text-text-secondary">Loading property...</div>
   }
   if (success) {
     return (
       <div className="flex min-h-full items-center justify-center p-xl md:p-2xl">
         <div className="dashboard-card w-full rounded-corner-lg border border-border-primary bg-surface-bg p-2xl text-center">
           <Badge label="Submitted" variant="success" />
-          <div className="mt-xl text-title text-text-primary">
-            Application submitted
-          </div>
+          <div className="mt-xl text-title text-text-primary">Application submitted</div>
           <div className="mt-md text-label-sm text-text-secondary">
             The owner will review your application.
           </div>
-          <Button
-            variant="primary"
-            className="mt-2xl"
-            onClick={() => void onSubmitted()}
-          >
+          <Button variant="primary" className="mt-2xl" onClick={() => void onSubmitted()}>
             View my applications
           </Button>
         </div>
@@ -198,11 +187,7 @@ function ApplyForm({
             onChange={setMessage}
           />
           <div className="flex justify-end border-t border-border-secondary pt-xl">
-            <Button
-              variant="primary"
-              disabled={submitting}
-              onClick={() => void submit()}
-            >
+            <Button variant="primary" disabled={submitting} onClick={() => void submit()}>
               {submitting ? "Submitting..." : "Submit application"}
             </Button>
           </div>
@@ -252,16 +237,12 @@ export default function TenantApplications({
     } else {
       setApplications(
         (data ?? []).map((item) => {
-          const property = Array.isArray(item.properties)
-            ? item.properties[0]
-            : item.properties
+          const property = Array.isArray(item.properties) ? item.properties[0] : item.properties
           return {
             id: item.id,
             property_id: item.property_id,
             property: property?.title ?? "Property",
-            location: property
-              ? `${property.address}, ${property.city}`
-              : "Location unavailable",
+            location: property ? `${property.address}, ${property.city}` : "Location unavailable",
             move_in_date: item.move_in_date,
             occupants: item.occupants,
             occupation: item.occupation,
@@ -347,8 +328,7 @@ export default function TenantApplications({
       ) : null}
       {!loading && !error && applications.length === 0 ? (
         <div className="dashboard-card rounded-corner-lg border border-border-primary bg-surface-bg p-2xl text-center text-label-sm text-text-secondary">
-          You have not submitted any applications yet. Apply from Search
-          Properties.
+          You have not submitted any applications yet. Apply from Search Properties.
         </div>
       ) : null}
       <div className="flex flex-col gap-xl">
@@ -378,24 +358,16 @@ function ApplicationCard({
       <div className="flex flex-col gap-xl sm:flex-row sm:items-center sm:justify-between">
         <div>
           <div className="flex flex-wrap items-center gap-md">
-            <div className="text-heading text-text-primary">
-              {application.property}
-            </div>
+            <div className="text-heading text-text-primary">{application.property}</div>
             <Badge
               label={statusLabel(application.status)}
               variant={statusVariant(application.status)}
             />
           </div>
-          <div className="mt-xs text-label-sm text-text-secondary">
-            {application.location}
-          </div>
+          <div className="mt-xs text-label-sm text-text-secondary">{application.location}</div>
           <div className="mt-lg flex flex-wrap gap-xl text-video-title text-text-secondary">
-            <span>
-              Move-in: {formatApplicationDate(application.move_in_date)}
-            </span>
-            <span>
-              Submitted: {formatApplicationDate(application.created_at)}
-            </span>
+            <span>Move-in: {formatApplicationDate(application.move_in_date)}</span>
+            <span>Submitted: {formatApplicationDate(application.created_at)}</span>
             <span>Occupants: {application.occupants}</span>
           </div>
         </div>
@@ -410,12 +382,7 @@ function ApplicationCard({
             {detailsOpen ? "Hide details" : "View details"}
           </Button>
           {application.status === "pending" ? (
-            <Button
-              type="button"
-              variant="neutral"
-              size="small"
-              onClick={onCancel}
-            >
+            <Button type="button" variant="neutral" size="small" onClick={onCancel}>
               Cancel
             </Button>
           ) : null}
@@ -429,9 +396,7 @@ function ApplicationCard({
           </div>
           <div>
             <div className="text-label text-text-primary">Occupation</div>
-            <div className="mt-xs">
-              {application.occupation || "Not provided"}
-            </div>
+            <div className="mt-xs">{application.occupation || "Not provided"}</div>
           </div>
           <div className="sm:col-span-2">
             <div className="text-label text-text-primary">Message</div>

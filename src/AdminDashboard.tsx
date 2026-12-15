@@ -17,15 +17,12 @@ type Lease = { id: string; status: string; property: string; tenant: string }
 
 function statusVariant(status: string) {
   if (["approved", "active", "paid"].includes(status)) return "success" as const
-  if (["rejected", "terminated", "overdue"].includes(status))
-    return "danger" as const
+  if (["rejected", "terminated", "overdue"].includes(status)) return "danger" as const
   return "warning" as const
 }
 
 function label(value: string) {
-  return value
-    .replace(/_/g, " ")
-    .replace(/\b\w/g, (letter: string) => letter.toUpperCase())
+  return value.replace(/_/g, " ").replace(/\b\w/g, (letter: string) => letter.toUpperCase())
 }
 
 export default function AdminDashboard({
@@ -52,41 +49,31 @@ export default function AdminDashboard({
   const [savingId, setSavingId] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [success, setSuccess] = useState<string | null>(null)
-  const [rejectionReasons, setRejectionReasons] =
-    useState<Record<string, string>>({})
+  const [rejectionReasons, setRejectionReasons] = useState<Record<string, string>>({})
 
   const load = async () => {
     setLoading(true)
-    const [
-      profilesResult,
-      propertyResult,
-      applicationResult,
-      leaseResult,
-      paymentResult,
-    ] = await Promise.all([
-      supabase.from("profiles").select("id, role"),
-      supabase
-        .from("properties")
-        .select(
-          "id, title, address, city, monthly_rent, status, rejection_reason, profiles!properties_owner_id_fkey(full_name)",
-        )
-        .order("created_at", { ascending: false }),
-      supabase
-        .from("applications")
-        .select(
-          "id, status, properties(title), profiles!applications_tenant_id_fkey(full_name)",
-        )
-        .order("created_at", { ascending: false })
-        .limit(50),
-      supabase
-        .from("leases")
-        .select(
-          "id, status, properties(title), profiles!leases_tenant_id_fkey(full_name)",
-        )
-        .order("created_at", { ascending: false })
-        .limit(50),
-      supabase.from("payments").select("id", { count: "exact", head: true }),
-    ])
+    const [profilesResult, propertyResult, applicationResult, leaseResult, paymentResult] =
+      await Promise.all([
+        supabase.from("profiles").select("id, role"),
+        supabase
+          .from("properties")
+          .select(
+            "id, title, address, city, monthly_rent, status, rejection_reason, profiles!properties_owner_id_fkey(full_name)",
+          )
+          .order("created_at", { ascending: false }),
+        supabase
+          .from("applications")
+          .select("id, status, properties(title), profiles!applications_tenant_id_fkey(full_name)")
+          .order("created_at", { ascending: false })
+          .limit(50),
+        supabase
+          .from("leases")
+          .select("id, status, properties(title), profiles!leases_tenant_id_fkey(full_name)")
+          .order("created_at", { ascending: false })
+          .limit(50),
+        supabase.from("payments").select("id", { count: "exact", head: true }),
+      ])
     const firstError = [
       profilesResult.error,
       propertyResult.error,
@@ -112,9 +99,7 @@ export default function AdminDashboard({
       pendingApplications: (applicationResult.data ?? []).filter(
         (item) => item.status === "pending",
       ).length,
-      activeLeases: (leaseResult.data ?? []).filter(
-        (item) => item.status === "active",
-      ).length,
+      activeLeases: (leaseResult.data ?? []).filter((item) => item.status === "active").length,
     })
     setProperties(
       (propertyResult.data ?? []).map((item) => ({
@@ -124,12 +109,8 @@ export default function AdminDashboard({
     )
     setApplications(
       (applicationResult.data ?? []).map((item) => {
-        const property = Array.isArray(item.properties)
-          ? item.properties[0]
-          : item.properties
-        const tenant = Array.isArray(item.profiles)
-          ? item.profiles[0]
-          : item.profiles
+        const property = Array.isArray(item.properties) ? item.properties[0] : item.properties
+        const tenant = Array.isArray(item.profiles) ? item.profiles[0] : item.profiles
         return {
           id: item.id,
           status: item.status,
@@ -140,12 +121,8 @@ export default function AdminDashboard({
     )
     setLeases(
       (leaseResult.data ?? []).map((item) => {
-        const property = Array.isArray(item.properties)
-          ? item.properties[0]
-          : item.properties
-        const tenant = Array.isArray(item.profiles)
-          ? item.profiles[0]
-          : item.profiles
+        const property = Array.isArray(item.properties) ? item.properties[0] : item.properties
+        const tenant = Array.isArray(item.profiles) ? item.profiles[0] : item.profiles
         return {
           id: item.id,
           status: item.status,
@@ -161,10 +138,7 @@ export default function AdminDashboard({
     void load()
   }, [])
 
-  const reviewProperty = async (
-    property: Property,
-    status: "approved" | "rejected",
-  ) => {
+  const reviewProperty = async (property: Property, status: "approved" | "rejected") => {
     const reason = rejectionReasons[property.id]?.trim() ?? ""
     if (status === "rejected" && !reason) {
       setError("Enter a rejection reason before rejecting a property.")
@@ -183,8 +157,7 @@ export default function AdminDashboard({
       })
       .eq("id", property.id)
     setSavingId(null)
-    if (updateError)
-      setError(`Unable to review property: ${updateError.message}`)
+    if (updateError) setError(`Unable to review property: ${updateError.message}`)
     else {
       setSuccess(`Property ${status}.`)
       await load()
@@ -204,8 +177,7 @@ export default function AdminDashboard({
       .eq("id", lease.id)
       .eq("status", "draft")
     setSavingId(null)
-    if (updateError)
-      setError(`Unable to activate lease: ${updateError.message}`)
+    if (updateError) setError(`Unable to activate lease: ${updateError.message}`)
     else {
       setSuccess("Lease activated.")
       await load()
@@ -272,9 +244,7 @@ export default function AdminDashboard({
               className="dashboard-card rounded-corner-lg border border-border-primary bg-surface-bg p-xl"
             >
               <div className="text-label-sm text-text-secondary">{name}</div>
-              <div className="mt-md text-heading text-text-primary">
-                {value}
-              </div>
+              <div className="mt-md text-heading text-text-primary">{value}</div>
               <div className="mt-xs text-video-title text-text-secondary">
                 Live Supabase records
               </div>
@@ -285,17 +255,12 @@ export default function AdminDashboard({
       <section className="dashboard-card overflow-hidden rounded-corner-lg border border-border-primary bg-surface-bg">
         <div className="flex items-center justify-between gap-lg p-xl">
           <div>
-            <div className="text-heading text-text-primary">
-              Pending Property Approvals
-            </div>
+            <div className="text-heading text-text-primary">Pending Property Approvals</div>
             <div className="mt-xs text-video-title text-text-secondary">
               Verify owner listings before publication.
             </div>
           </div>
-          <Badge
-            label={`${pendingProperties.length} pending`}
-            variant="warning"
-          />
+          <Badge label={`${pendingProperties.length} pending`} variant="warning" />
         </div>
         {pendingProperties.length === 0 ? (
           <div className="p-xl text-label-sm text-text-secondary">
@@ -322,9 +287,7 @@ export default function AdminDashboard({
                         {property.address}, {property.city}
                       </div>
                     </td>
-                    <td data-label="Owner">
-                      {property.owner?.full_name ?? "Owner"}
-                    </td>
+                    <td data-label="Owner">{property.owner?.full_name ?? "Owner"}</td>
                     <td data-label="Rent">
                       ৳{Number(property.monthly_rent).toLocaleString("en-BD")}
                     </td>
@@ -347,9 +310,7 @@ export default function AdminDashboard({
                           variant="primary"
                           size="small"
                           disabled={savingId === property.id}
-                          onClick={() =>
-                            void reviewProperty(property, "approved")
-                          }
+                          onClick={() => void reviewProperty(property, "approved")}
                         >
                           Approve
                         </Button>
@@ -358,9 +319,7 @@ export default function AdminDashboard({
                           size="small"
                           className="admin-reject-button"
                           disabled={savingId === property.id}
-                          onClick={() =>
-                            void reviewProperty(property, "rejected")
-                          }
+                          onClick={() => void reviewProperty(property, "rejected")}
                         >
                           Reject
                         </Button>
@@ -383,9 +342,7 @@ export default function AdminDashboard({
               </div>
             </div>
             {applications.length === 0 ? (
-              <div className="p-xl text-label-sm text-text-secondary">
-                No applications found.
-              </div>
+              <div className="p-xl text-label-sm text-text-secondary">No applications found.</div>
             ) : (
               <div className="overflow-x-auto">
                 <table className="admin-table w-full">
@@ -402,10 +359,7 @@ export default function AdminDashboard({
                         <td data-label="Tenant">{item.tenant}</td>
                         <td data-label="Property">{item.property}</td>
                         <td data-label="Status">
-                          <Badge
-                            label={label(item.status)}
-                            variant={statusVariant(item.status)}
-                          />
+                          <Badge label={label(item.status)} variant={statusVariant(item.status)} />
                         </td>
                       </tr>
                     ))}
@@ -416,17 +370,13 @@ export default function AdminDashboard({
           </section>
           <section className="dashboard-card overflow-hidden rounded-corner-lg border border-border-primary bg-surface-bg">
             <div className="p-xl">
-              <div className="text-heading text-text-primary">
-                Lease Statuses
-              </div>
+              <div className="text-heading text-text-primary">Lease Statuses</div>
               <div className="mt-xs text-video-title text-text-secondary">
                 Activate draft leases after verification.
               </div>
             </div>
             {leases.length === 0 ? (
-              <div className="p-xl text-label-sm text-text-secondary">
-                No leases found.
-              </div>
+              <div className="p-xl text-label-sm text-text-secondary">No leases found.</div>
             ) : (
               <div className="overflow-x-auto">
                 <table className="admin-table w-full">
@@ -460,9 +410,7 @@ export default function AdminDashboard({
                               Activate
                             </Button>
                           ) : (
-                            <span className="text-video-title text-text-secondary">
-                              No action
-                            </span>
+                            <span className="text-video-title text-text-secondary">No action</span>
                           )}
                         </td>
                       </tr>
@@ -476,12 +424,10 @@ export default function AdminDashboard({
       ) : null}
       {!queueOnly ? (
         <section className="dashboard-card rounded-corner-lg border border-border-primary bg-surface-bg p-xl">
-          <div className="text-heading text-text-primary">
-            Platform Activity
-          </div>
+          <div className="text-heading text-text-primary">Platform Activity</div>
           <div className="mt-xs text-video-title text-text-secondary">
-            Payment records tracked: {counts.payments}. Use Transactions for
-            detailed payment activity and Users for account management.
+            Payment records tracked: {counts.payments}. Use Transactions for detailed payment
+            activity and Users for account management.
           </div>
         </section>
       ) : null}

@@ -27,13 +27,7 @@ const AREAS = [
   "Mirpur",
 ]
 const PROPERTY_TYPES = ["apartment", "house", "room", "office"] as const
-const PROPERTY_LABELS = [
-  "Apartment",
-  "Flat",
-  "Room/Sublet",
-  "Duplex",
-  "Office space",
-]
+const PROPERTY_LABELS = ["Apartment", "Flat", "Room/Sublet", "Duplex", "Office space"]
 const PROPERTY_IMAGES = [
   "https://images.unsplash.com/photo-1757924461488-ef9ad0670978?auto=format&fit=crop&w=1200&q=85",
   "https://images.unsplash.com/photo-1737045466261-92204d753268?auto=format&fit=crop&w=1200&q=85",
@@ -44,9 +38,7 @@ const PROPERTY_IMAGES = [
   "https://images.unsplash.com/photo-1768413292140-0442cb61a989?auto=format&fit=crop&w=1200&q=85",
 ]
 const IMAGE_URLS = (index: number) =>
-  [0, 1, 2].map(
-    (offset) => PROPERTY_IMAGES[(index + offset) % PROPERTY_IMAGES.length],
-  )
+  [0, 1, 2].map((offset) => PROPERTY_IMAGES[(index + offset) % PROPERTY_IMAGES.length])
 const now = new Date()
 
 function loadEnv() {
@@ -114,10 +106,8 @@ async function ensureAccount(client: SupabaseClient, account: Account) {
       role: account.role === "admin" ? "tenant" : account.role,
     },
   })
-  if (result.error)
-    throw new Error(`Create ${account.email}: ${result.error.message}`)
-  if (!result.data.user)
-    throw new Error(`Create ${account.email}: Supabase returned no user`)
+  if (result.error) throw new Error(`Create ${account.email}: ${result.error.message}`)
+  if (!result.data.user) throw new Error(`Create ${account.email}: Supabase returned no user`)
   return result.data.user
 }
 
@@ -126,9 +116,7 @@ async function main() {
   const url = process.env.SUPABASE_URL
   const key = process.env.SUPABASE_SERVICE_ROLE_KEY
   if (!url || !key || key.startsWith("sb_publishable")) {
-    throw new Error(
-      "Set SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY in the local .env file.",
-    )
+    throw new Error("Set SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY in the local .env file.")
   }
   const client = createClient(url, key, {
     auth: { autoRefreshToken: false, persistSession: false },
@@ -165,13 +153,9 @@ async function main() {
   ]
   const tenantAccounts: Account[] = Array.from({ length: 5 }, (_, index) => ({
     email: `tenant${index + 1}@rentease.test`,
-    name: [
-      "Afsana Karim",
-      "Imran Hossain",
-      "Sadia Islam",
-      "Rafiul Hasan",
-      "Maliha Chowdhury",
-    ][index],
+    name: ["Afsana Karim", "Imran Hossain", "Sadia Islam", "Rafiul Hasan", "Maliha Chowdhury"][
+      index
+    ],
     phone: `+8801${["712345604", "812345605", "912345606", "712345607", "812345608"][index]}`,
     role: "tenant",
   }))
@@ -183,17 +167,10 @@ async function main() {
   }
   const samira =
     (await findAuthUser(client, "samira")) ??
-    (await findAuthUser(
-      client,
-      process.env.SAMIRA_EMAIL ?? "samira@rentease.test",
-    )) ??
+    (await findAuthUser(client, process.env.SAMIRA_EMAIL ?? "samira@rentease.test")) ??
     (
       await must(
-        client
-          .from("profiles")
-          .select("id, email")
-          .ilike("email", "%samira%")
-          .limit(1),
+        client.from("profiles").select("id, email").ilike("email", "%samira%").limit(1),
         "Find Samira profile",
       )
     )?.[0]
@@ -201,12 +178,8 @@ async function main() {
     throw new Error(
       "Could not find the existing Samira account; create no demo records until it is available.",
     )
-  const owners = await Promise.all(
-    ownerAccounts.map((account) => ensureAccount(client, account)),
-  )
-  const tenants = await Promise.all(
-    tenantAccounts.map((account) => ensureAccount(client, account)),
-  )
+  const owners = await Promise.all(ownerAccounts.map((account) => ensureAccount(client, account)))
+  const tenants = await Promise.all(tenantAccounts.map((account) => ensureAccount(client, account)))
   const admin = await ensureAccount(client, adminAccount)
   const userIds = {
     admin: admin.id,
@@ -215,7 +188,8 @@ async function main() {
     samira: samira.id,
   }
 
-  await must(client.from("profiles").upsert(
+  await must(
+    client.from("profiles").upsert(
       [
         {
           id: admin.id,
@@ -243,7 +217,9 @@ async function main() {
         })),
       ],
       { onConflict: "id" },
-    ), "Upsert demo profiles")
+    ),
+    "Upsert demo profiles",
+  )
   record("accounts", 9)
 
   const properties = Array.from({ length: 30 }, (_, index) => {
@@ -265,18 +241,9 @@ async function main() {
         "Diabari",
       ].includes(area)
         ? 22000 + (index % 5) * 7000
-        : area === "Dhanmondi" ||
-            area === "Kalabagan" ||
-            area === "Shahbag" ||
-            area === "Ramna"
+        : area === "Dhanmondi" || area === "Kalabagan" || area === "Shahbag" || area === "Ramna"
           ? 30000 + (index % 5) * 7500
-          : [
-                "Motijheel",
-                "Paltan",
-                "Segunbagicha",
-                "Malibagh",
-                "Shantinagar",
-              ].includes(area)
+          : ["Motijheel", "Paltan", "Segunbagicha", "Malibagh", "Shantinagar"].includes(area)
             ? 18000 + (index % 4) * 5000
             : [
                   "Wari",
@@ -289,9 +256,9 @@ async function main() {
                 ].includes(area)
               ? 10000 + (index % 4) * 3500
               : 8000 + (index % 4) * 3000
-    const status =
-      index < 24 ? (index < 3 ? "rented" : "approved") : "pending_verification"
-    const locality = area.startsWith("Uttara Sector") ||
+    const status = index < 24 ? (index < 3 ? "rented" : "approved") : "pending_verification"
+    const locality =
+      area.startsWith("Uttara Sector") ||
       [
         "Airport",
         "Kawla",
@@ -304,8 +271,8 @@ async function main() {
         "Azampur",
         "Diabari",
       ].includes(area)
-      ? "Uttara, Dhaka"
-      : "Dhaka"
+        ? "Uttara, Dhaka"
+        : "Dhaka"
     return {
       id: id("demo-property", index + 1),
       owner_id: userIds.owners[index % userIds.owners.length],
@@ -364,26 +331,18 @@ async function main() {
     }
   })
   await must(
-    client
-      .from("properties")
-      .upsert(reconciledProperties, { onConflict: "id" }),
+    client.from("properties").upsert(reconciledProperties, { onConflict: "id" }),
     "Upsert properties",
   )
   record("properties", properties.length)
 
-  const approvedProperties = properties.filter(
-    (property) => property.status === "approved",
-  )
-  const rentedProperties = properties.filter(
-    (property) => property.status === "rented",
-  )
+  const approvedProperties = properties.filter((property) => property.status === "approved")
+  const rentedProperties = properties.filter((property) => property.status === "rented")
   const applicationRows = Array.from({ length: 6 }, (_, index) => {
     const property =
       index < rentedProperties.length
         ? rentedProperties[index]
-        : approvedProperties[
-            (index - rentedProperties.length) % approvedProperties.length
-          ]
+        : approvedProperties[(index - rentedProperties.length) % approvedProperties.length]
     const tenantId = userIds.tenants[index % userIds.tenants.length]
     const status = index < 3 ? "approved" : index === 3 ? "pending" : "rejected"
     return {
@@ -418,10 +377,7 @@ async function main() {
     "Read existing demo applications",
   )
   const existingApplicationById = new Map(
-    (existingApplications ?? []).map((application) => [
-      application.id,
-      application,
-    ]),
+    (existingApplications ?? []).map((application) => [application.id, application]),
   )
   const reconciledApplications = applicationRows.map((application) => {
     const existing = existingApplicationById.get(application.id)
@@ -437,9 +393,7 @@ async function main() {
     }
   })
   await must(
-    client
-      .from("applications")
-      .upsert(reconciledApplications, { onConflict: "id" }),
+    client.from("applications").upsert(reconciledApplications, { onConflict: "id" }),
     "Upsert applications",
   )
   record("applications", applicationRows.length)
@@ -584,8 +538,7 @@ async function main() {
       assigned_to:
         index % 4 === 0
           ? null
-          : activeLeasePeople[index % activeLeasePeople.length].property
-              .owner_id,
+          : activeLeasePeople[index % activeLeasePeople.length].property.owner_id,
       title: [
         "Kitchen tap leak",
         "Lift service request",
@@ -596,8 +549,7 @@ async function main() {
         "Water pressure issue",
         "Ceiling fan noise",
       ][index],
-      description:
-        "Demo maintenance request created for workflow demonstration.",
+      description: "Demo maintenance request created for workflow demonstration.",
       category: [
         "plumbing",
         "structural",
@@ -608,23 +560,12 @@ async function main() {
         "plumbing",
         "electrical",
       ][index],
-      urgency: [
-        "medium",
-        "low",
-        "high",
-        "medium",
-        "low",
-        "high",
-        "emergency",
-        "low",
-      ][index],
+      urgency: ["medium", "low", "high", "medium", "low", "high", "emergency", "low"][index],
       status: ["pending", "assigned", "in_progress", "completed"][index % 4],
     }
   })
   await must(
-    client
-      .from("maintenance_requests")
-      .upsert(maintenance, { onConflict: "id" }),
+    client.from("maintenance_requests").upsert(maintenance, { onConflict: "id" }),
     "Upsert maintenance requests",
   )
   record("maintenance requests", maintenance.length)
@@ -643,8 +584,7 @@ async function main() {
         "Shared corridor lighting",
         "Waste collection",
       ][index],
-      description:
-        "Demo complaint for demonstrating tenant submission and administrator review.",
+      description: "Demo complaint for demonstrating tenant submission and administrator review.",
       status: ["submitted", "in_review", "resolved"][index % 3],
       resolved_by: index % 3 === 2 ? userIds.admin : null,
       resolved_at: index % 3 === 2 ? isoOffset(-index - 1) : null,
@@ -673,10 +613,7 @@ async function main() {
       read_at: index < 6 ? null : isoOffset(-index),
     }
   })
-  await must(
-    client.from("messages").upsert(messages, { onConflict: "id" }),
-    "Upsert messages",
-  )
+  await must(client.from("messages").upsert(messages, { onConflict: "id" }), "Upsert messages")
   record("messages", messages.length)
 
   const notifications = Array.from({ length: 12 }, (_, index) => ({
@@ -686,12 +623,9 @@ async function main() {
       userIds.owners[index % userIds.owners.length],
       userIds.admin,
     ][index % 3],
-    title: [
-      "Application update",
-      "Payment reminder",
-      "Maintenance update",
-      "New message",
-    ][index % 4],
+    title: ["Application update", "Payment reminder", "Maintenance update", "New message"][
+      index % 4
+    ],
     description: "Demo notification for the RentEase workflow.",
     category: ["application", "payment", "maintenance", "message"][index % 4],
     read_at: index < 7 ? null : isoOffset(-index),
@@ -713,15 +647,11 @@ async function main() {
     body: "A positive demo review for a completed RentEase tenancy.",
     verified: true,
   }))
-  await must(
-    client.from("reviews").upsert(reviews, { onConflict: "id" }),
-    "Upsert reviews",
-  )
+  await must(client.from("reviews").upsert(reviews, { onConflict: "id" }), "Upsert reviews")
   record("reviews", reviews.length)
 
   console.log("RentEase demo seed complete")
-  for (const [label, count] of Object.entries(counts))
-    console.log(`- ${label}: ${count}`)
+  for (const [label, count] of Object.entries(counts)) console.log(`- ${label}: ${count}`)
   console.log(
     "Demo passwords are available only in the runbook request; no password was written to source files.",
   )

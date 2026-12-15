@@ -1,11 +1,5 @@
 import { useEffect, useMemo, useState } from "react"
-import {
-  Badge,
-  Button,
-  InputField,
-  SelectField,
-  TextareaField,
-} from "@figma/astraui"
+import { Badge, Button, InputField, SelectField, TextareaField } from "@figma/astraui"
 import { supabase } from "./lib/supabase"
 
 type MaintenanceStatus = "pending" | "assigned" | "in_progress" | "completed"
@@ -15,15 +9,18 @@ type StatusFilter = "all" | MaintenanceStatus
 type LeaseOption = {
   id: string
   property_id: string
-  properties: {
-    title: string
-    address: string
-    city: string
-  } | {
-    title: string
-    address: string
-    city: string
-  }[] | null
+  properties:
+    | {
+        title: string
+        address: string
+        city: string
+      }
+    | {
+        title: string
+        address: string
+        city: string
+      }[]
+    | null
 }
 
 type MaintenanceRequest = {
@@ -39,15 +36,18 @@ type MaintenanceRequest = {
   updated_at: string
   owner_note: string | null
   photo_path: string | null
-  leases: {
-    start_date: string
-    end_date: string
-    properties: LeaseOption["properties"]
-  } | {
-    start_date: string
-    end_date: string
-    properties: LeaseOption["properties"]
-  }[] | null
+  leases:
+    | {
+        start_date: string
+        end_date: string
+        properties: LeaseOption["properties"]
+      }
+    | {
+        start_date: string
+        end_date: string
+        properties: LeaseOption["properties"]
+      }[]
+    | null
 }
 
 const categories = [
@@ -97,9 +97,7 @@ function statusVariant(status: MaintenanceStatus) {
 
 function propertyLabel(property: LeaseOption["properties"]) {
   const item = firstRelation(property)
-  return item
-    ? `${item.title} · ${item.address}, ${item.city}`
-    : "Property unavailable"
+  return item ? `${item.title} · ${item.address}, ${item.city}` : "Property unavailable"
 }
 
 export default function TenantMaintenance() {
@@ -112,8 +110,7 @@ export default function TenantMaintenance() {
   const [category, setCategory] = useState("plumbing")
   const [urgency, setUrgency] = useState<MaintenanceUrgency>("medium")
   const [photo, setPhoto] = useState<File | null>(null)
-  const [selectedRequest, setSelectedRequest] =
-    useState<MaintenanceRequest | null>(null)
+  const [selectedRequest, setSelectedRequest] = useState<MaintenanceRequest | null>(null)
   const [statusFilter, setStatusFilter] = useState<StatusFilter>("all")
   const [loading, setLoading] = useState(true)
   const [submitting, setSubmitting] = useState(false)
@@ -154,9 +151,7 @@ export default function TenantMaintenance() {
     }
     if (requestResult.error) {
       setLoading(false)
-      setError(
-        `Unable to load maintenance requests: ${requestResult.error.message}`,
-      )
+      setError(`Unable to load maintenance requests: ${requestResult.error.message}`)
       return
     }
 
@@ -214,19 +209,17 @@ export default function TenantMaintenance() {
       photoPath = path
     }
 
-    const { error: insertError } = await supabase
-      .from("maintenance_requests")
-      .insert({
-        property_id: lease.property_id,
-        lease_id: lease.id,
-        tenant_id: tenantId,
-        title: cleanTitle,
-        description: cleanDescription,
-        category,
-        urgency,
-        photo_path: photoPath,
-        status: "pending",
-      })
+    const { error: insertError } = await supabase.from("maintenance_requests").insert({
+      property_id: lease.property_id,
+      lease_id: lease.id,
+      tenant_id: tenantId,
+      title: cleanTitle,
+      description: cleanDescription,
+      category,
+      urgency,
+      photo_path: photoPath,
+      status: "pending",
+    })
 
     if (insertError) {
       setError(`Unable to submit request: ${insertError.message}`)
@@ -249,8 +242,7 @@ export default function TenantMaintenance() {
       <div>
         <div className="text-title text-text-primary">Maintenance</div>
         <div className="mt-xs text-label-sm text-text-secondary">
-          Report an issue for one of your leased properties and follow its
-          progress.
+          Report an issue for one of your leased properties and follow its progress.
         </div>
       </div>
 
@@ -273,14 +265,11 @@ export default function TenantMaintenance() {
 
       <div className="maintenance-layout">
         <section className="dashboard-card rounded-corner-lg border border-border-primary bg-surface-bg p-xl">
-          <div className="text-heading text-text-primary">
-            New maintenance request
-          </div>
+          <div className="text-heading text-text-primary">New maintenance request</div>
           <div className="mt-xl flex flex-col gap-xl">
             {leases.length === 0 ? (
               <div className="rounded-corner-md bg-bg-faint p-lg text-label-sm text-text-secondary">
-                You need an accessible lease before you can submit a maintenance
-                request.
+                You need an accessible lease before you can submit a maintenance request.
               </div>
             ) : (
               <SelectField
@@ -370,12 +359,10 @@ export default function TenantMaintenance() {
                   >
                     <div className="flex flex-wrap items-start justify-between gap-lg">
                       <div>
-                        <div className="text-label text-text-primary">
-                          {request.title}
-                        </div>
+                        <div className="text-label text-text-primary">{request.title}</div>
                         <div className="mt-xs text-video-title text-text-secondary">
-                          {request.category} · {formatStatus(request.urgency)}{" "}
-                          priority · {formatDate(request.created_at)}
+                          {request.category} · {formatStatus(request.urgency)} priority ·{" "}
+                          {formatDate(request.created_at)}
                         </div>
                         <div className="mt-xs text-label-sm text-text-secondary">
                           {propertyLabel(lease?.properties ?? null)}
@@ -391,8 +378,7 @@ export default function TenantMaintenance() {
                     </div>
                     {lease ? (
                       <div className="mt-lg text-label-sm text-text-secondary">
-                        Lease: {formatDate(lease.start_date)} –{" "}
-                        {formatDate(lease.end_date)}
+                        Lease: {formatDate(lease.start_date)} – {formatDate(lease.end_date)}
                       </div>
                     ) : null}
                     <div className="mt-lg text-label-sm text-text-secondary">
@@ -419,19 +405,13 @@ export default function TenantMaintenance() {
           >
             <div className="flex items-start justify-between gap-lg">
               <div>
-                <div className="text-title text-text-primary">
-                  {selectedRequest.title}
-                </div>
+                <div className="text-title text-text-primary">{selectedRequest.title}</div>
                 <div className="mt-xs text-label-sm text-text-secondary">
-                  {formatStatus(selectedRequest.status)} ·{" "}
-                  {formatStatus(selectedRequest.urgency)} priority
+                  {formatStatus(selectedRequest.status)} · {formatStatus(selectedRequest.urgency)}{" "}
+                  priority
                 </div>
               </div>
-              <Button
-                variant="subtle"
-                size="small"
-                onClick={() => setSelectedRequest(null)}
-              >
+              <Button variant="subtle" size="small" onClick={() => setSelectedRequest(null)}>
                 Close
               </Button>
             </div>

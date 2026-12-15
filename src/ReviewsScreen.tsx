@@ -46,14 +46,11 @@ export default function ReviewsScreen({
       .eq("tenant_id", userId)
       .in("status", ["active", "expired", "terminated"])
       .then(({ data, error }) => {
-        if (error)
-          setMessage(`Unable to load completed leases: ${error.message}`)
+        if (error) setMessage(`Unable to load completed leases: ${error.message}`)
         else {
           const loaded = (data ?? []).map((item) => ({
             ...item,
-            property: Array.isArray(item.properties)
-              ? item.properties[0]
-              : item.properties,
+            property: Array.isArray(item.properties) ? item.properties[0] : item.properties,
             owner: Array.isArray(item.owner) ? item.owner[0] : item.owner,
           })) as Lease[]
           setLeases(loaded)
@@ -73,15 +70,12 @@ export default function ReviewsScreen({
       .eq("properties.owner_id", userId)
       .order("created_at", { ascending: false })
       .then(({ data, error }) => {
-        if (error)
-          setMessage(`Unable to load property reviews: ${error.message}`)
+        if (error) setMessage(`Unable to load property reviews: ${error.message}`)
         else
           setOwnerReviews(
             (data ?? []).map((item) => ({
               ...item,
-              property: Array.isArray(item.properties)
-                ? item.properties[0]
-                : item.properties,
+              property: Array.isArray(item.properties) ? item.properties[0] : item.properties,
               tenant: Array.isArray(item.tenant) ? item.tenant[0] : item.tenant,
             })) as OwnerReview[],
           )
@@ -109,11 +103,7 @@ export default function ReviewsScreen({
       verified: true,
     })
     setSaving(false)
-    setMessage(
-      error
-        ? `Unable to submit review: ${error.message}`
-        : "Verified review submitted.",
-    )
+    setMessage(error ? `Unable to submit review: ${error.message}` : "Verified review submitted.")
     if (!error) setBody("")
   }
 
@@ -138,9 +128,7 @@ export default function ReviewsScreen({
       {role === "Tenant" ? (
         <section className="dashboard-card rounded-corner-lg border border-border-primary bg-surface-bg p-xl md:p-2xl">
           {loading ? (
-            <div className="text-label-sm text-text-secondary">
-              Loading completed leases...
-            </div>
+            <div className="text-label-sm text-text-secondary">Loading completed leases...</div>
           ) : leases.length === 0 ? (
             <div className="text-label-sm text-text-secondary">
               No completed lease is available for review.
@@ -175,17 +163,8 @@ export default function ReviewsScreen({
                 value={ownerRating}
                 onChange={setOwnerRating}
               />
-              <TextareaField
-                label="Review"
-                value={body}
-                onChange={setBody}
-                rows={5}
-              />
-              <Button
-                variant="primary"
-                disabled={saving}
-                onClick={() => void submit()}
-              >
+              <TextareaField label="Review" value={body} onChange={setBody} rows={5} />
+              <Button variant="primary" disabled={saving} onClick={() => void submit()}>
                 {saving ? "Submitting..." : "Submit review"}
               </Button>
             </div>
@@ -194,9 +173,7 @@ export default function ReviewsScreen({
       ) : (
         <section className="dashboard-card overflow-hidden rounded-corner-lg border border-border-primary bg-surface-bg p-xl">
           {loading ? (
-            <div className="text-label-sm text-text-secondary">
-              Loading property reviews...
-            </div>
+            <div className="text-label-sm text-text-secondary">Loading property reviews...</div>
           ) : ownerReviews.length === 0 ? (
             <div className="text-label-sm text-text-secondary">
               No reviews have been submitted for your properties.
@@ -214,18 +191,12 @@ export default function ReviewsScreen({
                         {review.property?.title ?? "Property"}
                       </div>
                       <div className="mt-xs text-video-title text-text-secondary">
-                        {review.property?.city} ·{" "}
-                        {review.tenant?.full_name ?? "Tenant"}
+                        {review.property?.city} · {review.tenant?.full_name ?? "Tenant"}
                       </div>
                     </div>
-                    <Badge
-                      label={`${review.property_rating} / 5`}
-                      variant="success"
-                    />
+                    <Badge label={`${review.property_rating} / 5`} variant="success" />
                   </div>
-                  <div className="mt-md text-label-sm text-text-secondary">
-                    {review.body}
-                  </div>
+                  <div className="mt-md text-label-sm text-text-secondary">{review.body}</div>
                 </article>
               ))}
             </div>

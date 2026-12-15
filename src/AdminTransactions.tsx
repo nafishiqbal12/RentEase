@@ -18,10 +18,10 @@ type Payment = {
 
 function variant(status: string) {
   return status === "paid"
-    ? "success" as const
+    ? ("success" as const)
     : status === "overdue"
-      ? "danger" as const
-      : "warning" as const
+      ? ("danger" as const)
+      : ("warning" as const)
 }
 
 export default function AdminTransactions() {
@@ -38,25 +38,17 @@ export default function AdminTransactions() {
       .order("due_date", { ascending: false })
       .limit(100)
       .then(({ data, error: queryError }) => {
-        if (queryError)
-          setError(`Unable to load payments: ${queryError.message}`)
+        if (queryError) setError(`Unable to load payments: ${queryError.message}`)
         else
           setPayments(
             (data ?? []).map((item) => {
-              const lease = Array.isArray(item.leases)
-                ? item.leases[0]
-                : item.leases
+              const lease = Array.isArray(item.leases) ? item.leases[0] : item.leases
               const property =
                 lease?.properties &&
-                (Array.isArray(lease.properties)
-                  ? lease.properties[0]
-                  : lease.properties)
+                (Array.isArray(lease.properties) ? lease.properties[0] : lease.properties)
               const owner =
-                lease?.owner &&
-                (Array.isArray(lease.owner) ? lease.owner[0] : lease.owner)
-              const tenant = Array.isArray(item.tenant)
-                ? item.tenant[0]
-                : item.tenant
+                lease?.owner && (Array.isArray(lease.owner) ? lease.owner[0] : lease.owner)
+              const tenant = Array.isArray(item.tenant) ? item.tenant[0] : item.tenant
               return {
                 id: item.id,
                 amount: Number(item.amount),
@@ -117,23 +109,16 @@ export default function AdminTransactions() {
           >
             <div className="text-label-sm text-text-secondary">{name}</div>
             <div className="mt-md text-heading text-text-primary">
-              ৳
-              {rows
-                .reduce((sum, payment) => sum + payment.amount, 0)
-                .toLocaleString("en-BD")}
+              ৳{rows.reduce((sum, payment) => sum + payment.amount, 0).toLocaleString("en-BD")}
             </div>
-            <div className="mt-xs text-video-title text-text-secondary">
-              {rows.length} records
-            </div>
+            <div className="mt-xs text-video-title text-text-secondary">{rows.length} records</div>
           </div>
         ))}
       </section>
       {payments.length > 0 ? (
         <section className="dashboard-card overflow-hidden rounded-corner-lg border border-border-primary bg-surface-bg">
           <div className="p-xl">
-            <div className="text-heading text-text-primary">
-              Payment Activity
-            </div>
+            <div className="text-heading text-text-primary">Payment Activity</div>
           </div>
           <div className="overflow-x-auto">
             <table className="admin-transactions-table w-full">
@@ -155,9 +140,7 @@ export default function AdminTransactions() {
                     <td data-label="Tenant">{payment.tenant}</td>
                     <td data-label="Owner">{payment.owner}</td>
                     <td data-label="Property">{payment.property}</td>
-                    <td data-label="Amount">
-                      ৳{payment.amount.toLocaleString("en-BD")}
-                    </td>
+                    <td data-label="Amount">৳{payment.amount.toLocaleString("en-BD")}</td>
                     <td data-label="Due date">{payment.due_date}</td>
                     <td data-label="Payment date">
                       {payment.paid_at
@@ -175,10 +158,7 @@ export default function AdminTransactions() {
                     </td>
                     <td data-label="Status">
                       <Badge
-                        label={
-                          payment.status.charAt(0).toUpperCase() +
-                          payment.status.slice(1)
-                        }
+                        label={payment.status.charAt(0).toUpperCase() + payment.status.slice(1)}
                         variant={variant(payment.status)}
                       />
                     </td>

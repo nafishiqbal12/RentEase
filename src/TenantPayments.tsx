@@ -45,22 +45,14 @@ function formatDate(value: string | null) {
 }
 
 function formatAmount(amount: number, currency: string) {
-  return `${
-    currency === "BDT" ? "৳" : `${currency} `
-  }${amount.toLocaleString("en-BD")}`
+  return `${currency === "BDT" ? "৳" : `${currency} `}${amount.toLocaleString("en-BD")}`
 }
 
 function relation<T>(value: T | T[] | null | undefined): T | null {
   return Array.isArray(value) ? (value[0] ?? null) : (value ?? null)
 }
 
-function Receipt({
-  payment,
-  onClose,
-}: {
-  payment: Payment
-  onClose: () => void
-}) {
+function Receipt({ payment, onClose }: { payment: Payment; onClose: () => void }) {
   return (
     <div className="fixed inset-0 z-20 flex items-center justify-center bg-black/30 p-xl">
       <section
@@ -83,9 +75,7 @@ function Receipt({
         <div className="mt-2xl flex flex-col gap-lg border-y border-border-secondary py-xl text-label-sm">
           <div className="flex justify-between gap-lg">
             <span className="text-text-secondary">Property</span>
-            <span className="text-right text-text-primary">
-              {payment.property}
-            </span>
+            <span className="text-right text-text-primary">{payment.property}</span>
           </div>
           <div className="flex justify-between gap-lg">
             <span className="text-text-secondary">Amount</span>
@@ -95,9 +85,7 @@ function Receipt({
           </div>
           <div className="flex justify-between gap-lg">
             <span className="text-text-secondary">Method</span>
-            <span className="text-text-primary">
-              {payment.method?.replace("_", " ") ?? "—"}
-            </span>
+            <span className="text-text-primary">{payment.method?.replace("_", " ") ?? "—"}</span>
           </div>
           <div className="flex justify-between gap-lg">
             <span className="text-text-secondary">Transaction ID</span>
@@ -108,23 +96,15 @@ function Receipt({
           <div className="flex justify-between gap-lg">
             <span className="text-text-secondary">Verification</span>
             <span className="text-text-primary">
-              {payment.verification_status === "verified"
-                ? "Verified"
-                : "Manual / unverified"}
+              {payment.verification_status === "verified" ? "Verified" : "Manual / unverified"}
             </span>
           </div>
           <div className="flex justify-between gap-lg">
             <span className="text-text-secondary">Paid date</span>
-            <span className="text-text-primary">
-              {formatDate(payment.paid_at)}
-            </span>
+            <span className="text-text-primary">{formatDate(payment.paid_at)}</span>
           </div>
         </div>
-        <Button
-          variant="primary"
-          className="mt-xl w-full"
-          onClick={() => window.print()}
-        >
+        <Button variant="primary" className="mt-xl w-full" onClick={() => window.print()}>
           Print receipt
         </Button>
       </section>
@@ -177,9 +157,7 @@ function PaymentModal({
         <div className="flex items-start justify-between gap-lg">
           <div>
             <div className="text-title text-text-primary">Pay rent</div>
-            <div className="mt-xs text-label-sm text-text-secondary">
-              {payment.property}
-            </div>
+            <div className="mt-xs text-label-sm text-text-secondary">{payment.property}</div>
           </div>
           <Button variant="subtle" size="small" onClick={onClose}>
             Close
@@ -220,9 +198,8 @@ function PaymentModal({
           {saving ? "Confirming..." : "Confirm payment"}
         </Button>
         <div className="mt-lg text-center text-video-title text-text-secondary">
-          This demonstration records a manual/unverified payment. No card
-          number, CVV, PIN, or OTP is stored. Official gateway verification can
-          be connected later.
+          This demonstration records a manual/unverified payment. No card number, CVV, PIN, or OTP
+          is stored. Official gateway verification can be connected later.
         </div>
       </section>
     </div>
@@ -254,8 +231,7 @@ export default function TenantPayments({
       )
       .eq("tenant_id", tenantId)
       .order("due_date", { ascending: false })
-    if (paymentError)
-      setError(`Unable to load payment history: ${paymentError.message}`)
+    if (paymentError) setError(`Unable to load payment history: ${paymentError.message}`)
     else
       setPayments(
         (data ?? []).map((item) => {
@@ -287,20 +263,15 @@ export default function TenantPayments({
   useEffect(() => {
     if (initialOpen && payments.length)
       setPaying(
-        payments.find(
-          (payment) =>
-            payment.status === "pending" || payment.status === "overdue",
-        ) ?? null,
+        payments.find((payment) => payment.status === "pending" || payment.status === "overdue") ??
+          null,
       )
   }, [initialOpen, payments])
 
   const filteredPayments = useMemo(
     () =>
       [
-        ...payments.filter(
-          (payment) =>
-            statusFilter === "all" || payment.status === statusFilter,
-        ),
+        ...payments.filter((payment) => statusFilter === "all" || payment.status === statusFilter),
       ].sort((a, b) =>
         sort === "due-oldest"
           ? a.due_date.localeCompare(b.due_date)
@@ -316,14 +287,10 @@ export default function TenantPayments({
     .filter((payment) => payment.status === "paid")
     .reduce((total, payment) => total + payment.amount, 0)
   const outstanding = payments
-    .filter(
-      (payment) => payment.status === "pending" || payment.status === "overdue",
-    )
+    .filter((payment) => payment.status === "pending" || payment.status === "overdue")
     .reduce((total, payment) => total + payment.amount, 0)
   const completePayment = (payment: Payment) => {
-    setPayments((current) =>
-      current.map((item) => (item.id === payment.id ? payment : item)),
-    )
+    setPayments((current) => current.map((item) => (item.id === payment.id ? payment : item)))
     setPaying(null)
     setReceipt(payment)
   }
@@ -373,9 +340,7 @@ export default function TenantPayments({
           <section className="dashboard-card overflow-hidden rounded-corner-lg border border-border-primary bg-surface-bg">
             <div className="flex flex-col gap-xl p-xl sm:flex-row sm:items-end sm:justify-between">
               <div>
-                <div className="text-heading text-text-primary">
-                  Payment History
-                </div>
+                <div className="text-heading text-text-primary">Payment History</div>
                 <div className="mt-xs text-video-title text-text-secondary">
                   Real payment records from your active leases.
                 </div>
@@ -422,15 +387,9 @@ export default function TenantPayments({
                   {filteredPayments.map((payment) => (
                     <tr key={payment.id}>
                       <td data-label="Property">{payment.property}</td>
-                      <td data-label="Amount">
-                        {formatAmount(payment.amount, payment.currency)}
-                      </td>
-                      <td data-label="Due date">
-                        {formatDate(payment.due_date)}
-                      </td>
-                      <td data-label="Paid date">
-                        {formatDate(payment.paid_at)}
-                      </td>
+                      <td data-label="Amount">{formatAmount(payment.amount, payment.currency)}</td>
+                      <td data-label="Due date">{formatDate(payment.due_date)}</td>
+                      <td data-label="Paid date">{formatDate(payment.paid_at)}</td>
                       <td data-label="Status">
                         <div className="flex flex-col items-start gap-xs">
                           <Badge
@@ -447,21 +406,12 @@ export default function TenantPayments({
                         </div>
                       </td>
                       <td data-label="Action">
-                        {payment.status === "pending" ||
-                        payment.status === "overdue" ? (
-                          <Button
-                            variant="primary"
-                            size="small"
-                            onClick={() => setPaying(payment)}
-                          >
+                        {payment.status === "pending" || payment.status === "overdue" ? (
+                          <Button variant="primary" size="small" onClick={() => setPaying(payment)}>
                             Pay now
                           </Button>
                         ) : (
-                          <Button
-                            variant="subtle"
-                            size="small"
-                            onClick={() => setReceipt(payment)}
-                          >
+                          <Button variant="subtle" size="small" onClick={() => setReceipt(payment)}>
                             Receipt
                           </Button>
                         )}
@@ -475,15 +425,9 @@ export default function TenantPayments({
         </>
       ) : null}
       {paying ? (
-        <PaymentModal
-          payment={paying}
-          onClose={() => setPaying(null)}
-          onPaid={completePayment}
-        />
+        <PaymentModal payment={paying} onClose={() => setPaying(null)} onPaid={completePayment} />
       ) : null}
-      {receipt ? (
-        <Receipt payment={receipt} onClose={() => setReceipt(null)} />
-      ) : null}
+      {receipt ? <Receipt payment={receipt} onClose={() => setReceipt(null)} /> : null}
     </div>
   )
 }

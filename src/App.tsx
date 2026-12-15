@@ -64,7 +64,9 @@ type AppView = "login" | "register" | "workspace"
 type RegistrationRole = "Tenant" | "Owner"
 type WorkspaceRole = RegistrationRole | "Admin"
 type LoginErrors = Partial<Record<"email" | "password", string>>
-type RegisterErrors = Partial<Record<"role" | "fullName" | "email" | "phone" | "password" | "confirmPassword" | "terms", string>>
+type RegisterErrors = Partial<
+  Record<"role" | "fullName" | "email" | "phone" | "password" | "confirmPassword" | "terms", string>
+>
 type AuthMessage = { type: "error" | "success"; text: string } | null
 type Profile = {
   id: string
@@ -170,32 +172,20 @@ const navigationIcons: Record<string, LucideIcon> = {
   Transactions: CreditCard,
 }
 
-function Brand({
-  compact = false,
-  inverse = false,
-}: {
-  compact?: boolean
-  inverse?: boolean
-}) {
+function Brand({ compact = false, inverse = false }: { compact?: boolean; inverse?: boolean }) {
   return (
     <div className="flex items-center gap-lg">
       <div
         className={`${
           compact ? "rent-logo-small" : "rent-logo"
         } flex shrink-0 items-center justify-center rounded-corner-md ${
-          inverse
-            ? "bg-surface-bg text-brand-primary"
-            : "bg-brand-primary text-on-brand"
+          inverse ? "bg-surface-bg text-brand-primary" : "bg-brand-primary text-on-brand"
         }`}
         aria-hidden="true"
       >
         <House size={compact ? 18 : 22} />
       </div>
-      <div
-        className={`text-heading ${
-          inverse ? "text-on-brand" : "text-text-primary"
-        }`}
-      >
+      <div className={`text-heading ${inverse ? "text-on-brand" : "text-text-primary"}`}>
         RentEase
       </div>
     </div>
@@ -206,23 +196,13 @@ function FieldError({ id, message }: { id: string; message?: string }) {
   if (!message) return null
 
   return (
-    <div
-      id={id}
-      className="auth-field-error mt-1 text-xs text-danger"
-      aria-live="polite"
-    >
+    <div id={id} className="auth-field-error mt-1 text-xs text-danger" aria-live="polite">
       {message}
     </div>
   )
 }
 
-function PasswordControl({
-  visible,
-  onToggle,
-}: {
-  visible: boolean
-  onToggle: () => void
-}) {
+function PasswordControl({ visible, onToggle }: { visible: boolean; onToggle: () => void }) {
   return (
     <Button
       type="button"
@@ -294,9 +274,7 @@ function LoginForm({
       return
     }
 
-    const { error } = await supabase.auth.resetPasswordForEmail(
-      resetEmail.trim(),
-    )
+    const { error } = await supabase.auth.resetPasswordForEmail(resetEmail.trim())
     if (error) {
       setResetMessage({ type: "error", text: error.message })
     } else {
@@ -329,9 +307,7 @@ function LoginForm({
         {resetMessage ? (
           <div
             className={`text-label-sm ${
-              resetMessage.type === "error"
-                ? "text-danger"
-                : "text-brand-primary"
+              resetMessage.type === "error" ? "text-danger" : "text-brand-primary"
             }`}
             role="status"
           >
@@ -341,12 +317,7 @@ function LoginForm({
         <Button type="submit" variant="primary" className="w-full">
           Send reset link
         </Button>
-        <Button
-          type="button"
-          variant="subtle"
-          size="small"
-          onClick={() => setResetMode(false)}
-        >
+        <Button type="button" variant="subtle" size="small" onClick={() => setResetMode(false)}>
           Back to log in
         </Button>
       </form>
@@ -390,9 +361,7 @@ function LoginForm({
             />
           }
           aria-invalid={Boolean(errors.password)}
-          aria-describedby={
-            errors.password ? "login-password-error" : undefined
-          }
+          aria-describedby={errors.password ? "login-password-error" : undefined}
           onChange={(value) => {
             setPassword(value)
             setErrors((current) => ({ ...current, password: undefined }))
@@ -402,12 +371,7 @@ function LoginForm({
       </div>
 
       <div className="flex justify-end">
-        <Button
-          type="button"
-          variant="subtle"
-          size="small"
-          onClick={() => setResetMode(true)}
-        >
+        <Button type="button" variant="subtle" size="small" onClick={() => setResetMode(true)}>
           Forgot password?
         </Button>
       </div>
@@ -423,12 +387,7 @@ function LoginForm({
         </div>
       ) : null}
 
-      <Button
-        type="submit"
-        variant="primary"
-        className="w-full"
-        disabled={submitting}
-      >
+      <Button type="submit" variant="primary" className="w-full" disabled={submitting}>
         {submitting ? "Logging in..." : "Log in"}
       </Button>
 
@@ -524,10 +483,7 @@ function RegisterForm({
       } catch (error) {
         setMessage({
           type: "error",
-          text:
-            error instanceof Error
-              ? error.message
-              : "Unable to create account.",
+          text: error instanceof Error ? error.message : "Unable to create account.",
         })
       } finally {
         setSubmitting(false)
@@ -538,9 +494,7 @@ function RegisterForm({
   return (
     <form className="flex flex-col gap-4" onSubmit={submit} noValidate>
       <div>
-        <div className="mt-4 mb-2 text-sm font-medium text-text-primary">
-          I want to join as
-        </div>
+        <div className="mt-4 mb-2 text-sm font-medium text-text-primary">I want to join as</div>
         <div className="grid grid-cols-2 gap-3">
           {registrationRoles.map((item) => (
             <Button
@@ -563,14 +517,10 @@ function RegisterForm({
                   {item === "Owner" ? "Owner / Landlord" : "Tenant"}
                 </span>
                 <span className="text-xs leading-4 text-text-secondary">
-                  {item === "Owner"
-                    ? "List and manage properties"
-                    : "Find and manage your home"}
+                  {item === "Owner" ? "List and manage properties" : "Find and manage your home"}
                 </span>
                 {item === "Owner" ? (
-                  <span className="text-[10px] leading-4 text-[#A45A0C]">
-                    Approval required
-                  </span>
+                  <span className="text-[10px] leading-4 text-[#A45A0C]">Approval required</span>
                 ) : null}
                 {role === item ? (
                   <Check
@@ -661,9 +611,7 @@ function RegisterForm({
             />
           }
           aria-invalid={Boolean(errors.password)}
-          aria-describedby={
-            errors.password ? "register-password-error" : undefined
-          }
+          aria-describedby={errors.password ? "register-password-error" : undefined}
           onChange={(value) => {
             setPassword(value)
             clearError("password")
@@ -688,20 +636,13 @@ function RegisterForm({
             />
           }
           aria-invalid={Boolean(errors.confirmPassword)}
-          aria-describedby={
-            errors.confirmPassword
-              ? "register-confirm-password-error"
-              : undefined
-          }
+          aria-describedby={errors.confirmPassword ? "register-confirm-password-error" : undefined}
           onChange={(value) => {
             setConfirmPassword(value)
             clearError("confirmPassword")
           }}
         />
-        <FieldError
-          id="register-confirm-password-error"
-          message={errors.confirmPassword}
-        />
+        <FieldError id="register-confirm-password-error" message={errors.confirmPassword} />
       </div>
 
       <div>
@@ -813,15 +754,9 @@ function AuthScreen({
           </div>
 
           {isLogin ? (
-            <LoginForm
-              onRegister={() => onChangeView("register")}
-              onSuccess={onLogin}
-            />
+            <LoginForm onRegister={() => onChangeView("register")} onSuccess={onLogin} />
           ) : (
-            <RegisterForm
-              onLogin={() => onChangeView("login")}
-              onSuccess={onRegister}
-            />
+            <RegisterForm onLogin={() => onChangeView("login")} onSuccess={onRegister} />
           )}
         </div>
       </main>
@@ -872,11 +807,13 @@ function TenantDashboard({
 
   const [lease, setLease] = useState<TenantLease | null>(null)
   const [payments, setPayments] = useState<TenantPayment[]>([])
-  const [applications, setApplications] = useState<Array<{
-    id: string
-    property: string
-    status: string
-  }>>([])
+  const [applications, setApplications] = useState<
+    Array<{
+      id: string
+      property: string
+      status: string
+    }>
+  >([])
   const [requests, setRequests] = useState<TenantRequest[]>([])
   const [complaints, setComplaints] = useState<TenantComplaint[]>([])
   const [loading, setLoading] = useState(true)
@@ -885,37 +822,36 @@ function TenantDashboard({
   useEffect(() => {
     let active = true
     const loadDashboard = async () => {
-      const [leaseResult, applicationResult, requestResult, complaintResult] =
-        await Promise.all([
-          supabase
-            .from("leases")
-            .select(
-              "id, monthly_rent, start_date, end_date, status, properties(title, address, city, property_type, image_urls)",
-            )
-            .eq("tenant_id", tenantId)
-            .in("status", ["active", "draft"])
-            .order("created_at", { ascending: false })
-            .limit(1)
-            .maybeSingle(),
-          supabase
-            .from("applications")
-            .select("id, status, properties(title)")
-            .eq("tenant_id", tenantId)
-            .order("created_at", { ascending: false })
-            .limit(5),
-          supabase
-            .from("maintenance_requests")
-            .select("id, title, created_at, status")
-            .eq("tenant_id", tenantId)
-            .order("created_at", { ascending: false })
-            .limit(3),
-          supabase
-            .from("complaints")
-            .select("id, subject, created_at, status")
-            .eq("tenant_id", tenantId)
-            .order("created_at", { ascending: false })
-            .limit(3),
-        ])
+      const [leaseResult, applicationResult, requestResult, complaintResult] = await Promise.all([
+        supabase
+          .from("leases")
+          .select(
+            "id, monthly_rent, start_date, end_date, status, properties(title, address, city, property_type, image_urls)",
+          )
+          .eq("tenant_id", tenantId)
+          .in("status", ["active", "draft"])
+          .order("created_at", { ascending: false })
+          .limit(1)
+          .maybeSingle(),
+        supabase
+          .from("applications")
+          .select("id, status, properties(title)")
+          .eq("tenant_id", tenantId)
+          .order("created_at", { ascending: false })
+          .limit(5),
+        supabase
+          .from("maintenance_requests")
+          .select("id, title, created_at, status")
+          .eq("tenant_id", tenantId)
+          .order("created_at", { ascending: false })
+          .limit(3),
+        supabase
+          .from("complaints")
+          .select("id, subject, created_at, status")
+          .eq("tenant_id", tenantId)
+          .order("created_at", { ascending: false })
+          .limit(3),
+      ])
 
       if (!active) return
       const queryError = [
@@ -980,31 +916,25 @@ function TenantDashboard({
   const outstandingPayment = [...payments]
     .filter((payment) => payment.status !== "paid")
     .sort((a, b) => a.due_date.localeCompare(b.due_date))[0]
-  const openRequests = requests.filter(
-    (request) => request.status !== "completed",
-  )
+  const openRequests = requests.filter((request) => request.status !== "completed")
   const nextPaymentDate = outstandingPayment?.due_date
-    ? new Date(`${outstandingPayment.due_date}T00:00:00`).toLocaleDateString(
-        "en-GB",
-        { day: "2-digit", month: "short" },
-      )
+    ? new Date(`${outstandingPayment.due_date}T00:00:00`).toLocaleDateString("en-GB", {
+        day: "2-digit",
+        month: "short",
+      })
     : "—"
   const daysUntilPayment = outstandingPayment?.due_date
     ? Math.max(
         0,
         Math.ceil(
-          (new Date(`${outstandingPayment.due_date}T00:00:00`).getTime() -
-            Date.now()) /
-            86400000,
+          (new Date(`${outstandingPayment.due_date}T00:00:00`).getTime() - Date.now()) / 86400000,
         ),
       )
     : null
   const stats = [
     {
       label: "Monthly Rent",
-      value: lease
-        ? `৳${Number(lease.monthly_rent).toLocaleString("en-BD")}`
-        : "—",
+      value: lease ? `৳${Number(lease.monthly_rent).toLocaleString("en-BD")}` : "—",
       detail: lease ? "Due every month" : "No lease yet",
       icon: CircleDollarSign,
       tone: "brand",
@@ -1014,9 +944,7 @@ function TenantDashboard({
       label: "Next Payment",
       value: nextPaymentDate,
       detail:
-        daysUntilPayment === null
-          ? "No outstanding payment"
-          : `${daysUntilPayment} days remaining`,
+        daysUntilPayment === null ? "No outstanding payment" : `${daysUntilPayment} days remaining`,
       icon: CalendarClock,
       tone: "info",
       destination: "Payments",
@@ -1024,9 +952,7 @@ function TenantDashboard({
     {
       label: "Open Requests",
       value: String(openRequests.length),
-      detail: requests.length
-        ? `${requests.length} total requests`
-        : "No requests",
+      detail: requests.length ? `${requests.length} total requests` : "No requests",
       icon: Wrench,
       tone: "warning",
       destination: "Maintenance",
@@ -1080,8 +1006,7 @@ function TenantDashboard({
         <div className="dashboard-welcome-copy relative">
           <div className="text-title text-text-primary">Welcome back 👋</div>
           <div className="mt-xs text-label-sm text-text-secondary">
-            Here is what is happening with your rental. Keep everything on
-            track.
+            Here is what is happening with your rental. Keep everything on track.
           </div>
           <Button
             variant="primary"
@@ -1104,15 +1029,9 @@ function TenantDashboard({
               <stat.icon size={20} />
             </div>
             <div className="min-w-0 flex-1">
-              <div className="text-label-sm text-text-primary">
-                {stat.label}
-              </div>
-              <div className="mt-md text-heading text-text-primary">
-                {stat.value}
-              </div>
-              <div className="mt-xs text-video-title text-text-secondary">
-                {stat.detail}
-              </div>
+              <div className="text-label-sm text-text-primary">{stat.label}</div>
+              <div className="mt-md text-heading text-text-primary">{stat.value}</div>
+              <div className="mt-xs text-video-title text-text-secondary">{stat.detail}</div>
             </div>
             <IconButton
               variant="subtle"
@@ -1132,14 +1051,8 @@ function TenantDashboard({
           aria-label="Current property"
         >
           <div className="flex items-center justify-between gap-lg border-b border-border-secondary px-xl py-lg">
-            <div className="text-heading text-text-primary">
-              Current Property
-            </div>
-            <Button
-              variant="subtle"
-              size="small"
-              onClick={() => onNavigate("Agreement")}
-            >
+            <div className="text-heading text-text-primary">Current Property</div>
+            <Button variant="subtle" size="small" onClick={() => onNavigate("Agreement")}>
               View details
               <ChevronRight size={16} />
             </Button>
@@ -1176,10 +1089,7 @@ function TenantDashboard({
                   <FileCheck2 size={16} className="text-brand-primary" />
                   Status:{" "}
                   <Badge
-                    label={
-                      lease.status.charAt(0).toUpperCase() +
-                      lease.status.slice(1)
-                    }
+                    label={lease.status.charAt(0).toUpperCase() + lease.status.slice(1)}
                     variant={lease.status === "active" ? "success" : "warning"}
                   />
                 </div>
@@ -1190,10 +1100,7 @@ function TenantDashboard({
               No current lease. Applications:{" "}
               {applications.length
                 ? applications
-                    .map(
-                      (application) =>
-                        `${application.property} (${application.status})`,
-                    )
+                    .map((application) => `${application.property} (${application.status})`)
                     .join(", ")
                 : "none"}
               .
@@ -1207,18 +1114,12 @@ function TenantDashboard({
         >
           <div className="flex items-center justify-between">
             <div>
-              <div className="text-heading text-text-primary">
-                Maintenance Requests
-              </div>
+              <div className="text-heading text-text-primary">Maintenance Requests</div>
               <div className="mt-xs text-video-title text-text-secondary">
                 Recent service requests
               </div>
             </div>
-            <Button
-              variant="subtle"
-              size="small"
-              onClick={() => onNavigate("Maintenance")}
-            >
+            <Button variant="subtle" size="small" onClick={() => onNavigate("Maintenance")}>
               View all
             </Button>
           </div>
@@ -1235,9 +1136,7 @@ function TenantDashboard({
                       <Wrench size={18} />
                     </div>
                     <div className="min-w-0">
-                      <div className="text-label-sm text-text-primary">
-                        {request.title}
-                      </div>
+                      <div className="text-label-sm text-text-primary">{request.title}</div>
                       <div className="mt-xs text-video-title text-text-secondary">
                         {new Date(request.created_at).toLocaleDateString()}
                       </div>
@@ -1246,14 +1145,8 @@ function TenantDashboard({
                   <div className="flex items-center gap-md">
                     <Badge
                       label={request.status.replace(/_/g, " ")}
-                      variant={
-                        request.status === "completed" ? "success" : "warning"
-                      }
-                      className={
-                        request.status === "assigned"
-                          ? "status-assigned"
-                          : undefined
-                      }
+                      variant={request.status === "completed" ? "success" : "warning"}
+                      className={request.status === "assigned" ? "status-assigned" : undefined}
                     />
                     <ChevronRight size={16} className="text-text-tertiary" />
                   </div>
@@ -1279,11 +1172,7 @@ function TenantDashboard({
               Track issues raised with RentEase.
             </div>
           </div>
-          <Button
-            variant="subtle"
-            size="small"
-            onClick={() => onNavigate("Complaints")}
-          >
+          <Button variant="subtle" size="small" onClick={() => onNavigate("Complaints")}>
             View all
           </Button>
         </div>
@@ -1295,26 +1184,19 @@ function TenantDashboard({
                 className="flex items-center justify-between gap-lg border-b border-border-secondary pb-lg last:border-b-0 last:pb-0"
               >
                 <div>
-                  <div className="text-label-sm text-text-primary">
-                    {complaint.subject}
-                  </div>
+                  <div className="text-label-sm text-text-primary">{complaint.subject}</div>
                   <div className="mt-xs text-video-title text-text-secondary">
-                    Submitted{" "}
-                    {new Date(complaint.created_at).toLocaleDateString()}
+                    Submitted {new Date(complaint.created_at).toLocaleDateString()}
                   </div>
                 </div>
                 <Badge
                   label={complaint.status.replace(/_/g, " ")}
-                  variant={
-                    complaint.status === "resolved" ? "success" : "warning"
-                  }
+                  variant={complaint.status === "resolved" ? "success" : "warning"}
                 />
               </div>
             ))
           ) : (
-            <div className="text-label-sm text-text-secondary">
-              No complaints submitted yet.
-            </div>
+            <div className="text-label-sm text-text-secondary">No complaints submitted yet.</div>
           )}
         </div>
       </section>
@@ -1325,18 +1207,12 @@ function TenantDashboard({
       >
         <div className="flex items-center justify-between p-xl">
           <div>
-            <div className="text-heading text-text-primary">
-              Payment History
-            </div>
+            <div className="text-heading text-text-primary">Payment History</div>
             <div className="mt-xs text-video-title text-text-secondary">
               Your latest rent payments
             </div>
           </div>
-          <Button
-            variant="neutral"
-            size="small"
-            onClick={() => onNavigate("Payments")}
-          >
+          <Button variant="neutral" size="small" onClick={() => onNavigate("Payments")}>
             View all payments
           </Button>
         </div>
@@ -1359,16 +1235,12 @@ function TenantDashboard({
                 payments.map((payment) => (
                   <tr key={payment.id}>
                     <td data-label="Month">
-                      {new Date(
-                        `${payment.due_date}T00:00:00`,
-                      ).toLocaleDateString("en-GB", {
+                      {new Date(`${payment.due_date}T00:00:00`).toLocaleDateString("en-GB", {
                         month: "long",
                         year: "numeric",
                       })}
                     </td>
-                    <td data-label="Amount">
-                      ৳{Number(payment.amount).toLocaleString("en-BD")}
-                    </td>
+                    <td data-label="Amount">৳{Number(payment.amount).toLocaleString("en-BD")}</td>
                     <td data-label="Payment date">
                       {payment.paid_at
                         ? new Date(payment.paid_at).toLocaleDateString()
@@ -1376,10 +1248,7 @@ function TenantDashboard({
                     </td>
                     <td data-label="Status">
                       <Badge
-                        label={
-                          payment.status.charAt(0).toUpperCase() +
-                          payment.status.slice(1)
-                        }
+                        label={payment.status.charAt(0).toUpperCase() + payment.status.slice(1)}
                         variant={
                           payment.status === "paid"
                             ? "success"
@@ -1404,10 +1273,7 @@ function TenantDashboard({
                 ))
               ) : (
                 <tr>
-                  <td
-                    colSpan={5}
-                    className="p-xl text-center text-label-sm text-text-secondary"
-                  >
+                  <td colSpan={5} className="p-xl text-center text-label-sm text-text-secondary">
                     No payment history yet.
                   </td>
                 </tr>
@@ -1430,14 +1296,9 @@ function RentEaseShell({
   onProfileUpdated: (profile: Profile) => void
 }) {
   const role: WorkspaceRole =
-    profile.role === "admin"
-      ? "Admin"
-      : profile.role === "owner"
-        ? "Owner"
-        : "Tenant"
+    profile.role === "admin" ? "Admin" : profile.role === "owner" ? "Owner" : "Tenant"
   const [activeNav, setActiveNav] = useState("Dashboard")
-  const [applicationPropertyId, setApplicationPropertyId] =
-    useState<string | null>(null)
+  const [applicationPropertyId, setApplicationPropertyId] = useState<string | null>(null)
   const [searchQuery, setSearchQuery] = useState("")
   const [workspaceMenuOpen, setWorkspaceMenuOpen] = useState(false)
   const [openPaymentOnLoad, setOpenPaymentOnLoad] = useState(false)
@@ -1500,14 +1361,9 @@ function RentEaseShell({
     }
   }, [profile.id])
 
-  const navigate = (
-    destination: string,
-    options?: { openPayment?: boolean },
-  ) => {
+  const navigate = (destination: string, options?: { openPayment?: boolean }) => {
     setActiveNav(destination)
-    setOpenPaymentOnLoad(
-      destination === "Payments" && options?.openPayment === true,
-    )
+    setOpenPaymentOnLoad(destination === "Payments" && options?.openPayment === true)
   }
 
   return (
@@ -1530,9 +1386,7 @@ function RentEaseShell({
             <span className="min-w-0 truncate">{role} workspace</span>
             <ChevronDown
               size={16}
-              className={`ml-auto shrink-0 ${
-                workspaceMenuOpen ? "workspace-chevron-open" : ""
-              }`}
+              className={`ml-auto shrink-0 ${workspaceMenuOpen ? "workspace-chevron-open" : ""}`}
             />
           </Button>
           {workspaceMenuOpen ? (
@@ -1574,17 +1428,13 @@ function RentEaseShell({
                   key={item}
                   variant="subtle"
                   className={`rent-nav-button ${
-                    activeNav === item
-                      ? "bg-brand-primary text-on-brand"
-                      : "text-text-secondary"
+                    activeNav === item ? "bg-brand-primary text-on-brand" : "text-text-secondary"
                   }`}
                   aria-current={activeNav === item ? "page" : undefined}
                   onClick={() => navigate(item)}
                 >
                   <NavIcon size={20} className="shrink-0" />
-                  <span className="min-w-0 flex-1 truncate text-left">
-                    {item}
-                  </span>
+                  <span className="min-w-0 flex-1 truncate text-left">{item}</span>
                   {count > 0 ? (
                     <Badge
                       label={count.toString()}
@@ -1694,14 +1544,9 @@ function RentEaseShell({
             <AgreementScreen role="Tenant" userId={profile.id} />
           ) : null}
           {role === "Tenant" && activeNav === "Payments" ? (
-            <TenantPayments
-              tenantId={profile.id}
-              initialOpen={openPaymentOnLoad}
-            />
+            <TenantPayments tenantId={profile.id} initialOpen={openPaymentOnLoad} />
           ) : null}
-          {role === "Tenant" && activeNav === "Maintenance" ? (
-            <TenantMaintenance />
-          ) : null}
+          {role === "Tenant" && activeNav === "Maintenance" ? <TenantMaintenance /> : null}
           {role === "Tenant" && activeNav === "Complaints" ? (
             <ComplaintsScreen role="Tenant" />
           ) : null}
@@ -1715,11 +1560,7 @@ function RentEaseShell({
             <ReviewsScreen userId={profile.id} />
           ) : null}
           {activeNav === "Profile" ? (
-            <ProfileScreen
-              profile={profile}
-              role={role}
-              onProfileUpdated={onProfileUpdated}
-            />
+            <ProfileScreen profile={profile} role={role} onProfileUpdated={onProfileUpdated} />
           ) : null}
           {role === "Owner" && activeNav === "Dashboard" ? (
             <OwnerDashboard ownerId={profile.id} />
@@ -1736,9 +1577,7 @@ function RentEaseShell({
           {role === "Owner" && activeNav === "Rent Tracking" ? (
             <OwnerRentTracking ownerId={profile.id} />
           ) : null}
-          {role === "Owner" && activeNav === "Maintenance" ? (
-            <OwnerMaintenance />
-          ) : null}
+          {role === "Owner" && activeNav === "Maintenance" ? <OwnerMaintenance /> : null}
           {role === "Owner" && activeNav === "Messages" ? (
             <MessagesScreen role="Owner" userId={profile.id} />
           ) : null}
@@ -1764,15 +1603,9 @@ function RentEaseShell({
             <NotificationsScreen role="Admin" />
           ) : null}
           {role === "Admin" && activeNav === "Users" ? <AdminUsers /> : null}
-          {role === "Admin" && activeNav === "Transactions" ? (
-            <AdminTransactions />
-          ) : null}
-          {role === "Admin" && activeNav === "Rentals" ? (
-            <OwnerRentTracking scope="Admin" />
-          ) : null}
-          {role === "Admin" && activeNav === "Reports" ? (
-            <AdminReports />
-          ) : null}
+          {role === "Admin" && activeNav === "Transactions" ? <AdminTransactions /> : null}
+          {role === "Admin" && activeNav === "Rentals" ? <OwnerRentTracking scope="Admin" /> : null}
+          {role === "Admin" && activeNav === "Reports" ? <AdminReports /> : null}
         </main>
       </div>
     </div>
@@ -1852,10 +1685,7 @@ export default function App() {
           if (active) {
             setAuthMessage({
               type: "error",
-              text:
-                error instanceof Error
-                  ? error.message
-                  : "Unable to load your profile.",
+              text: error instanceof Error ? error.message : "Unable to load your profile.",
             })
           }
         }
@@ -1876,11 +1706,7 @@ export default function App() {
         return
       }
 
-      if (
-        event === "SIGNED_IN" ||
-        event === "TOKEN_REFRESHED" ||
-        event === "USER_UPDATED"
-      ) {
+      if (event === "SIGNED_IN" || event === "TOKEN_REFRESHED" || event === "USER_UPDATED") {
         setAuthLoading(true)
         window.setTimeout(() => {
           if (!active) return
@@ -1891,10 +1717,7 @@ export default function App() {
               setView("login")
               setAuthMessage({
                 type: "error",
-                text:
-                  error instanceof Error
-                    ? error.message
-                    : "Unable to load your profile.",
+                text: error instanceof Error ? error.message : "Unable to load your profile.",
               })
               await supabase.auth.signOut()
             })
@@ -1917,14 +1740,9 @@ export default function App() {
       password,
     })
     if (error) throw new Error(formatAuthError(error.message))
-    if (!data.session)
-      throw new Error("Your email must be confirmed before logging in.")
-    if (!data.user)
-      throw new Error("Login succeeded but the user session is unavailable.")
-    if (!data.user)
-      throw new Error(
-        "Account was created but the user session is unavailable.",
-      )
+    if (!data.session) throw new Error("Your email must be confirmed before logging in.")
+    if (!data.user) throw new Error("Login succeeded but the user session is unavailable.")
+    if (!data.user) throw new Error("Account was created but the user session is unavailable.")
     await loadProfile(data.user.id)
   }
 
@@ -1950,10 +1768,7 @@ export default function App() {
       })
       return false
     }
-    if (!data.user)
-      throw new Error(
-        "Account was created but the user session is unavailable.",
-      )
+    if (!data.user) throw new Error("Account was created but the user session is unavailable.")
     await loadProfile(data.user.id)
     return true
   }
@@ -1976,11 +1791,7 @@ export default function App() {
   return (
     <ThemeProvider>
       {view === "workspace" && profile ? (
-        <RentEaseShell
-          profile={profile}
-          onLogout={logout}
-          onProfileUpdated={setProfile}
-        />
+        <RentEaseShell profile={profile} onLogout={logout} onProfileUpdated={setProfile} />
       ) : (
         <AuthScreen
           view={view === "workspace" ? "login" : view}

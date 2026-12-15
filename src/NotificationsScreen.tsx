@@ -32,8 +32,7 @@ export default function NotificationsScreen({
       .select("id, title, description, category, read_at, created_at")
       .eq("user_id", userData.user.id)
       .order("created_at", { ascending: false })
-    if (queryError)
-      setError(`Unable to load notifications: ${queryError.message}`)
+    if (queryError) setError(`Unable to load notifications: ${queryError.message}`)
     else setItems(data ?? [])
     setLoading(false)
   }
@@ -43,13 +42,9 @@ export default function NotificationsScreen({
     let active = true
     const channel = supabase
       .channel(`notifications-${_role}`)
-      .on(
-        "postgres_changes",
-        { event: "*", schema: "public", table: "notifications" },
-        () => {
-          if (active) void load()
-        },
-      )
+      .on("postgres_changes", { event: "*", schema: "public", table: "notifications" }, () => {
+        if (active) void load()
+      })
       .subscribe()
     return () => {
       active = false
@@ -62,8 +57,7 @@ export default function NotificationsScreen({
       .from("notifications")
       .update({ read_at: new Date().toISOString() })
       .eq("id", id)
-    if (updateError)
-      setError(`Unable to mark notification read: ${updateError.message}`)
+    if (updateError) setError(`Unable to mark notification read: ${updateError.message}`)
     else await load()
   }
 
@@ -74,8 +68,7 @@ export default function NotificationsScreen({
       .from("notifications")
       .update({ read_at: new Date().toISOString() })
       .in("id", unread)
-    if (updateError)
-      setError(`Unable to mark notifications read: ${updateError.message}`)
+    if (updateError) setError(`Unable to mark notifications read: ${updateError.message}`)
     else await load()
   }
 
@@ -119,24 +112,16 @@ export default function NotificationsScreen({
             >
               <div className="min-w-0 flex-1">
                 <div className="flex items-center gap-md">
-                  <div className="text-label text-text-primary">
-                    {item.title}
-                  </div>
+                  <div className="text-label text-text-primary">{item.title}</div>
                   {!item.read_at ? <Badge label="New" variant="brand" /> : null}
                 </div>
-                <div className="mt-xs text-label-sm text-text-secondary">
-                  {item.description}
-                </div>
+                <div className="mt-xs text-label-sm text-text-secondary">{item.description}</div>
                 <div className="mt-xs text-video-title text-text-tertiary">
                   {new Date(item.created_at).toLocaleString()}
                 </div>
               </div>
               {!item.read_at ? (
-                <Button
-                  variant="subtle"
-                  size="small"
-                  onClick={() => void markRead(item.id)}
-                >
+                <Button variant="subtle" size="small" onClick={() => void markRead(item.id)}>
                   Mark read
                 </Button>
               ) : null}

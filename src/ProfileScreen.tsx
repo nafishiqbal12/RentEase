@@ -141,9 +141,7 @@ export default function ProfileScreen({
         avatar_url: form.avatarUrl.trim() || null,
       })
       .eq("id", profile.id)
-      .select(
-        "id, full_name, email, phone, address, city, area, avatar_url, role, status",
-      )
+      .select("id, full_name, email, phone, address, city, area, avatar_url, role, status")
       .single()
 
     setSaving(false)
