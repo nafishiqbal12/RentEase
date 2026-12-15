@@ -60,41 +60,6 @@ const propertyPhotos = [
 ]
 const propertyImageBucket = "property-images"
 
-const initialListings: OwnerListing[] = [
-  {
-    id: "demo-1",
-    title: "Gulshan Lakeview Residence",
-    location: "Road 54, Gulshan 2, Dhaka",
-    rent: "৳72,000 / month",
-    status: "Rented",
-    image: propertyPhotos[0],
-  },
-  {
-    id: "demo-2",
-    title: "Dhanmondi Family Apartment",
-    location: "Road 8A, Dhanmondi, Dhaka",
-    rent: "৳38,000 / month",
-    status: "Approved",
-    image: propertyPhotos[1],
-  },
-  {
-    id: "demo-3",
-    title: "Uttara Garden House",
-    location: "Sector 11, Uttara, Dhaka",
-    rent: "৳52,000 / month",
-    status: "Pending Verification",
-    image: propertyPhotos[2],
-  },
-  {
-    id: "demo-4",
-    title: "Banani Executive Studio",
-    location: "Banani 11, Dhaka",
-    rent: "৳28,000 / month",
-    status: "Rejected",
-    image: propertyPhotos[3],
-  },
-]
-
 function listingVariant(status: ListingStatus) {
   if (status === "Approved") return "success" as const
   if (status === "Rejected") return "danger" as const
@@ -785,10 +750,17 @@ export default function OwnerProperties({ ownerId }: { ownerId: string }) {
     const locationParts = draft.location.split(",")
     const city = locationParts.pop()?.trim() || "Dhaka"
     const address = locationParts.join(",").trim() || city
+    const area =
+      address.match(/Uttara Sector\s+\d+/i)?.[0] ??
+      address.match(
+        /Airport|Kawla|Dakkhinkhan|Tongi|Abdullahpur|Turag|Uttarkhan|House Building|Azampur|Diabari/i,
+      )?.[0] ??
+      null
     const basePayload = {
       title: draft.title,
       address,
       city,
+      area,
       property_type: draft.propertyType,
       bedrooms: Number(draft.bedrooms),
       bathrooms: Number(draft.bathrooms),
@@ -798,6 +770,9 @@ export default function OwnerProperties({ ownerId }: { ownerId: string }) {
       availability_date: draft.availability || null,
       description: draft.description || null,
       amenities: draft.amenities,
+      ...(editing?.status === "Rejected"
+        ? { status: "pending_verification", rejection_reason: null }
+        : {}),
     }
 
     const result = editing
