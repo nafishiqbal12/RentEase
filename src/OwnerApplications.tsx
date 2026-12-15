@@ -29,13 +29,11 @@ function ApplicantDrawer({
   applicant,
   onClose,
   onDecision,
-  onCreateLease,
   saving,
 }: {
   applicant: Applicant
   onClose: () => void
   onDecision: (status: "approved" | "rejected") => void
-  onCreateLease: () => void
   saving: boolean
 }) {
   return (
@@ -49,12 +47,8 @@ function ApplicantDrawer({
       >
         <div className="flex items-start justify-between gap-lg border-b border-border-primary p-xl">
           <div>
-            <div className="text-heading text-text-primary">
-              Applicant Details
-            </div>
-            <div className="mt-xs text-video-title text-text-secondary">
-              {applicant.property}
-            </div>
+            <div className="text-heading text-text-primary">Applicant Details</div>
+            <div className="mt-xs text-video-title text-text-secondary">{applicant.property}</div>
           </div>
           <Button variant="subtle" size="small" onClick={onClose}>
             Close
@@ -67,30 +61,18 @@ function ApplicantDrawer({
               ["Occupants", String(applicant.occupants)],
               ["Preferred move-in", applicant.moveIn],
               ["Occupation", applicant.occupation || "Not provided"],
-              [
-                "Monthly rent",
-                `৳${applicant.monthlyRent.toLocaleString("en-BD")}`,
-              ],
-              [
-                "Security deposit",
-                `৳${applicant.securityDeposit.toLocaleString("en-BD")}`,
-              ],
+              ["Monthly rent", `৳${applicant.monthlyRent.toLocaleString("en-BD")}`],
+              ["Security deposit", `৳${applicant.securityDeposit.toLocaleString("en-BD")}`],
               ["Submitted", applicant.submitted],
             ].map(([label, value]) => (
               <div key={label} className="rounded-corner-md bg-bg-faint p-lg">
-                <div className="text-video-title text-text-secondary">
-                  {label}
-                </div>
-                <div className="mt-xs text-label-sm text-text-primary">
-                  {value}
-                </div>
+                <div className="text-video-title text-text-secondary">{label}</div>
+                <div className="mt-xs text-label-sm text-text-primary">{value}</div>
               </div>
             ))}
           </div>
           <div className="mt-2xl">
-            <div className="text-label text-text-primary">
-              Message from applicant
-            </div>
+            <div className="text-label text-text-primary">Message from applicant</div>
             <div className="mt-md rounded-corner-md bg-bg-faint p-xl text-label-sm text-text-secondary">
               {applicant.message || "No message provided."}
             </div>
@@ -158,9 +140,7 @@ function LeaseForm({
       Number(dueDay) < 1 ||
       Number(dueDay) > 28
     ) {
-      setError(
-        "Enter valid lease dates, term, rent, deposit, and a payment day from 1 to 28.",
-      )
+      setError("Enter valid lease dates, term, rent, deposit, and a payment day from 1 to 28.")
       return
     }
     setSaving(true)
@@ -195,9 +175,7 @@ function LeaseForm({
       <div className="fixed inset-0 z-10 flex items-center justify-center bg-black/20 p-xl">
         <div className="dashboard-card w-full max-w-lg rounded-corner-lg border border-border-primary bg-surface-bg p-2xl text-center">
           <Badge label="Saved" variant="success" />
-          <div className="mt-xl text-title text-text-primary">
-            Lease created
-          </div>
+          <div className="mt-xl text-title text-text-primary">Lease created</div>
           <div className="mt-md text-label-sm text-text-secondary">
             The lease was saved as a draft for admin completion.
           </div>
@@ -222,30 +200,15 @@ function LeaseForm({
           {applicant.property} · {applicant.name}
         </div>
         <div className="mt-xl grid grid-cols-1 gap-lg sm:grid-cols-2">
-          <InputField
-            type="date"
-            label="Start date"
-            value={startDate}
-            onChange={setStartDate}
-          />
-          <InputField
-            type="date"
-            label="End date"
-            value={endDate}
-            onChange={setEndDate}
-          />
+          <InputField type="date" label="Start date" value={startDate} onChange={setStartDate} />
+          <InputField type="date" label="End date" value={endDate} onChange={setEndDate} />
           <InputField
             type="number"
             label="Duration (months)"
             value={duration}
             onChange={setDuration}
           />
-          <InputField
-            type="number"
-            label="Monthly rent"
-            value={rent}
-            onChange={setRent}
-          />
+          <InputField type="number" label="Monthly rent" value={rent} onChange={setRent} />
           <InputField
             type="number"
             label="Security deposit"
@@ -294,17 +257,12 @@ export default function OwnerApplications({ ownerId }: { ownerId: string }) {
       )
       .eq("properties.owner_id", ownerId)
       .order("created_at", { ascending: false })
-    if (queryError)
-      setError(`Unable to load applications: ${queryError.message}`)
+    if (queryError) setError(`Unable to load applications: ${queryError.message}`)
     else
       setApplicants(
         (data ?? []).map((item) => {
-          const property = Array.isArray(item.properties)
-            ? item.properties[0]
-            : item.properties
-          const profile = Array.isArray(item.profiles)
-            ? item.profiles[0]
-            : item.profiles
+          const property = Array.isArray(item.properties) ? item.properties[0] : item.properties
+          const profile = Array.isArray(item.profiles) ? item.profiles[0] : item.profiles
           return {
             id: item.id,
             tenantId: item.tenant_id,
@@ -359,9 +317,7 @@ export default function OwnerApplications({ ownerId }: { ownerId: string }) {
     <>
       <div className="rent-page-content flex flex-col gap-2xl p-xl md:p-2xl">
         <div>
-          <div className="text-title text-text-primary">
-            Rental Applications
-          </div>
+          <div className="text-title text-text-primary">Rental Applications</div>
           <div className="mt-xs text-label-sm text-text-secondary">
             Review prospective tenants and make a decision.
           </div>
@@ -392,45 +348,30 @@ export default function OwnerApplications({ ownerId }: { ownerId: string }) {
             >
               <div className="flex items-start justify-between gap-lg">
                 <div>
-                  <div className="text-heading text-text-primary">
-                    {applicant.name}
-                  </div>
+                  <div className="text-heading text-text-primary">{applicant.name}</div>
                   <div className="mt-xs text-label-sm text-text-secondary">
                     {applicant.property}
                   </div>
                 </div>
                 <Badge
-                  label={
-                    applicant.status.charAt(0).toUpperCase() +
-                    applicant.status.slice(1)
-                  }
+                  label={applicant.status.charAt(0).toUpperCase() + applicant.status.slice(1)}
                   variant={variant(applicant.status)}
                 />
               </div>
               <div className="mt-xl grid grid-cols-2 gap-md">
                 <div className="rounded-corner-md bg-bg-faint p-lg">
-                  <div className="text-video-title text-text-secondary">
-                    Move-in
-                  </div>
-                  <div className="mt-xs text-label-sm text-text-primary">
-                    {applicant.moveIn}
-                  </div>
+                  <div className="text-video-title text-text-secondary">Move-in</div>
+                  <div className="mt-xs text-label-sm text-text-primary">{applicant.moveIn}</div>
                 </div>
                 <div className="rounded-corner-md bg-bg-faint p-lg">
-                  <div className="text-video-title text-text-secondary">
-                    Rent
-                  </div>
+                  <div className="text-video-title text-text-secondary">Rent</div>
                   <div className="mt-xs text-label-sm text-text-primary">
                     ৳{applicant.monthlyRent.toLocaleString("en-BD")}
                   </div>
                 </div>
               </div>
               <div className="mt-xl flex justify-end border-t border-border-secondary pt-lg">
-                <Button
-                  variant="neutral"
-                  size="small"
-                  onClick={() => setSelectedId(applicant.id)}
-                >
+                <Button variant="neutral" size="small" onClick={() => setSelectedId(applicant.id)}>
                   View details
                 </Button>
               </div>
@@ -443,10 +384,6 @@ export default function OwnerApplications({ ownerId }: { ownerId: string }) {
           applicant={selected}
           onClose={() => setSelectedId(null)}
           onDecision={(status) => void decide(status)}
-          onCreateLease={() => {
-            setSelectedId(null)
-            setLeaseApplicant(selected)
-          }}
           saving={saving}
         />
       ) : null}

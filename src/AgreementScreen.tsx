@@ -17,7 +17,7 @@ type Lease = {
   document_path: string | null
   signed_at: string | null
   status: LeaseStatus
-  property: { title: string, address: string, city: string } | null
+  property: { title: string; address: string; city: string } | null
   owner: { full_name: string } | null
   tenant: { full_name: string } | null
 }
@@ -67,18 +67,14 @@ function formatRent(value: number) {
   return `৳${Number(value).toLocaleString("en-BD")}`
 }
 
-function normalizeRelation<T>(relation: T | T[] | null | undefined): T | null {
-  return Array.isArray(relation) ? (relation[0] ?? null) : (relation ?? null)
-}
-
 function AgreementCard({ lease }: { lease: Lease }) {
   const canPrint = Boolean(
     lease.property &&
-      lease.owner &&
-      lease.tenant &&
-      lease.start_date &&
-      lease.end_date &&
-      lease.monthly_rent,
+    lease.owner &&
+    lease.tenant &&
+    lease.start_date &&
+    lease.end_date &&
+    lease.monthly_rent,
   )
 
   const printAgreement = () => {
@@ -93,10 +89,7 @@ function AgreementCard({ lease }: { lease: Lease }) {
             <div className="text-heading text-text-primary">
               {lease.property?.title ?? "Property details unavailable"}
             </div>
-            <Badge
-              label={statusLabels[lease.status]}
-              variant={statusVariant(lease.status)}
-            />
+            <Badge label={statusLabels[lease.status]} variant={statusVariant(lease.status)} />
           </div>
           <div className="mt-xs text-video-title text-text-secondary">
             {lease.property
@@ -152,12 +145,7 @@ function AgreementCard({ lease }: { lease: Lease }) {
           ["Lease starts", formatDate(lease.start_date)],
           ["Lease ends", formatDate(lease.end_date)],
           ["Payment due", `Day ${lease.payment_due_day} of each month`],
-          [
-            "Signed",
-            lease.signed_at
-              ? formatDate(lease.signed_at.slice(0, 10))
-              : "Not signed",
-          ],
+          ["Signed", lease.signed_at ? formatDate(lease.signed_at.slice(0, 10)) : "Not signed"],
         ].map(([label, value]) => (
           <div key={label} className="border-t border-border-secondary py-lg">
             <div className="text-video-title text-text-secondary">{label}</div>

@@ -1,11 +1,5 @@
 import { type KeyboardEvent, useEffect, useMemo, useState } from "react"
-import {
-  Badge,
-  Button,
-  IconButton,
-  InputField,
-  SelectField,
-} from "@figma/astraui"
+import { Badge, Button, IconButton, InputField, SelectField } from "@figma/astraui"
 import { ChevronLeft, Heart, MapPin, Star } from "lucide-react"
 import { supabase } from "./lib/supabase"
 
@@ -86,14 +80,7 @@ const areas = [
 const propertyTypes = ["Apartment", "House", "Room", "Office"]
 const bedrooms = ["Any", "1", "2", "3", "4+"]
 const bathrooms = ["Any", "1", "2", "3+"]
-const amenityOptions = [
-  "lift",
-  "generator",
-  "gas",
-  "parking",
-  "security",
-  "balcony",
-]
+const amenityOptions = ["lift", "generator", "gas", "parking", "security", "balcony"]
 const emptyFilters: Filters = {
   area: "Any",
   keyword: "",
@@ -142,16 +129,14 @@ function mapProperty(row: {
     area: row.area,
     description: row.description,
     monthlyRent: Number(row.monthly_rent),
-    securityDeposit:
-      row.security_deposit === null ? null : Number(row.security_deposit),
+    securityDeposit: row.security_deposit === null ? null : Number(row.security_deposit),
     bedrooms: row.bedrooms,
     bathrooms: Number(row.bathrooms),
     sizeSqFt: row.size_sq_ft,
     imageUrls: row.image_urls ?? [],
     amenities: row.amenities ?? [],
     availabilityDate: row.availability_date,
-    propertyType:
-      row.property_type.charAt(0).toUpperCase() + row.property_type.slice(1),
+    propertyType: row.property_type.charAt(0).toUpperCase() + row.property_type.slice(1),
     createdAt: row.created_at,
     ownerName: "Property owner",
     averageRating: null,
@@ -165,11 +150,7 @@ function Stars({ rating }: { rating: number }) {
       aria-label={`${rating} out of 5 stars`}
     >
       {Array.from({ length: 5 }, (_, index) => (
-        <Star
-          key={index}
-          size={15}
-          className={index < Math.round(rating) ? "fill-current" : ""}
-        />
+        <Star key={index} size={15} className={index < Math.round(rating) ? "fill-current" : ""} />
       ))}
     </div>
   )
@@ -222,12 +203,7 @@ function PropertyCard({
             type="button"
             variant="neutral"
             size="small"
-            icon={
-              <Heart
-                size={16}
-                className={saved ? "fill-current text-brand-primary" : ""}
-              />
-            }
+            icon={<Heart size={16} className={saved ? "fill-current text-brand-primary" : ""} />}
             aria-label={saved ? "Remove from saved" : "Save property"}
             onClick={onSave}
           />
@@ -241,14 +217,9 @@ function PropertyCard({
           <div>
             <div className="text-heading text-brand-dark">
               {formatRent(property.monthlyRent)}
-              <span className="text-video-title text-text-secondary">
-                {" "}
-                / month
-              </span>
+              <span className="text-video-title text-text-secondary"> / month</span>
             </div>
-            <div className="mt-md text-label text-text-primary">
-              {property.title}
-            </div>
+            <div className="mt-md text-label text-text-primary">{property.title}</div>
           </div>
           <Badge label={property.propertyType} variant="secondary" />
         </div>
@@ -397,9 +368,7 @@ function FilterPanel({
             <Button
               key={amenity}
               type="button"
-              variant={
-                filters.amenities.includes(amenity) ? "primary" : "neutral"
-              }
+              variant={filters.amenities.includes(amenity) ? "primary" : "neutral"}
               size="small"
               aria-pressed={filters.amenities.includes(amenity)}
               onClick={() => toggleAmenity(amenity)}
@@ -463,15 +432,10 @@ function SearchResults({
         (!keyword || searchable.includes(keyword)) &&
         (filters.area === "Any" ||
           property.area === filters.area ||
-          property.address
-            .toLowerCase()
-            .includes(filters.area.toLowerCase())) &&
-        (!filters.minimumRent ||
-          (Number.isFinite(minimum) && property.monthlyRent >= minimum)) &&
-        (!filters.maximumRent ||
-          (Number.isFinite(maximum) && property.monthlyRent <= maximum)) &&
-        (filters.propertyType === "Any" ||
-          property.propertyType === filters.propertyType) &&
+          property.address.toLowerCase().includes(filters.area.toLowerCase())) &&
+        (!filters.minimumRent || (Number.isFinite(minimum) && property.monthlyRent >= minimum)) &&
+        (!filters.maximumRent || (Number.isFinite(maximum) && property.monthlyRent <= maximum)) &&
+        (filters.propertyType === "Any" || property.propertyType === filters.propertyType) &&
         (filters.bedrooms === "Any" ||
           (filters.bedrooms === "4+"
             ? property.bedrooms >= 4
@@ -480,9 +444,7 @@ function SearchResults({
           (filters.bathrooms === "3+"
             ? property.bathrooms >= 3
             : property.bathrooms === Number(filters.bathrooms))) &&
-        filters.amenities.every((amenity) =>
-          property.amenities.includes(amenity),
-        )
+        filters.amenities.every((amenity) => property.amenities.includes(amenity))
       )
     })
     return [...result].sort((a, b) =>
@@ -494,14 +456,8 @@ function SearchResults({
     )
   }, [filters, properties, sort])
 
-  const totalPages = Math.max(
-    1,
-    Math.ceil(filteredProperties.length / pageSize),
-  )
-  const pageProperties = filteredProperties.slice(
-    (page - 1) * pageSize,
-    page * pageSize,
-  )
+  const totalPages = Math.max(1, Math.ceil(filteredProperties.length / pageSize))
+  const pageProperties = filteredProperties.slice((page - 1) * pageSize, page * pageSize)
   const changeFilter = (field: keyof Filters, value: string) => {
     setDraftFilters((current) => ({
       ...current,
@@ -529,13 +485,10 @@ function SearchResults({
       : await supabase
           .from("property_favorites")
           .insert({ user_id: userData.user.id, property_id: propertyId })
-    if (result.error)
-      setSaveError(`Unable to update saved properties: ${result.error.message}`)
+    if (result.error) setSaveError(`Unable to update saved properties: ${result.error.message}`)
     else
       setSavedIds((current) =>
-        saved
-          ? current.filter((id) => id !== propertyId)
-          : [...current, propertyId],
+        saved ? current.filter((id) => id !== propertyId) : [...current, propertyId],
       )
   }
 
@@ -685,17 +638,11 @@ function PropertyDetails({
       })
   }, [property.id])
   const average = reviews.length
-    ? reviews.reduce((sum, review) => sum + Number(review.property_rating), 0) /
-      reviews.length
+    ? reviews.reduce((sum, review) => sum + Number(review.property_rating), 0) / reviews.length
     : 0
   return (
     <div className="rent-page-content flex flex-col gap-xl p-xl md:p-2xl">
-      <Button
-        type="button"
-        variant="subtle"
-        iconStart={<ChevronLeft size={16} />}
-        onClick={onBack}
-      >
+      <Button type="button" variant="subtle" iconStart={<ChevronLeft size={16} />} onClick={onBack}>
         Back to search
       </Button>
       <div className="property-gallery">
@@ -729,9 +676,7 @@ function PropertyDetails({
                   <Badge label="Approved" variant="success" />
                   <Badge label={property.propertyType} variant="secondary" />
                 </div>
-                <div className="mt-lg text-title text-text-primary">
-                  {property.title}
-                </div>
+                <div className="mt-lg text-title text-text-primary">{property.title}</div>
                 <div className="mt-md flex items-center gap-xs text-label-sm text-text-secondary">
                   <MapPin size={16} />
                   <span>
@@ -739,25 +684,17 @@ function PropertyDetails({
                   </span>
                 </div>
                 <div className="mt-lg text-label-sm text-text-secondary">
-                  {property.bedrooms || "Studio"} Beds · {property.bathrooms}{" "}
-                  Baths
-                  {property.sizeSqFt
-                    ? ` · ${property.sizeSqFt.toLocaleString()} sq ft`
-                    : ""}
+                  {property.bedrooms || "Studio"} Beds · {property.bathrooms} Baths
+                  {property.sizeSqFt ? ` · ${property.sizeSqFt.toLocaleString()} sq ft` : ""}
                 </div>
               </div>
               <div>
-                <div className="text-title text-brand-dark">
-                  {formatRent(property.monthlyRent)}
-                </div>
-                <div className="text-video-title text-text-secondary">
-                  per month
-                </div>
+                <div className="text-title text-brand-dark">{formatRent(property.monthlyRent)}</div>
+                <div className="text-video-title text-text-secondary">per month</div>
               </div>
             </div>
             <div className="mt-xl border-t border-border-secondary pt-xl text-label-sm text-text-secondary">
-              Owner:{" "}
-              <span className="text-text-primary">{property.ownerName}</span>
+              Owner: <span className="text-text-primary">{property.ownerName}</span>
             </div>
           </section>
           <section className="dashboard-card rounded-corner-lg border border-border-primary bg-surface-bg p-xl md:p-2xl">
@@ -768,16 +705,12 @@ function PropertyDetails({
                   <Badge key={amenity} label={amenity} variant="secondary" />
                 ))
               ) : (
-                <div className="text-label-sm text-text-secondary">
-                  No amenities listed.
-                </div>
+                <div className="text-label-sm text-text-secondary">No amenities listed.</div>
               )}
             </div>
           </section>
           <section className="dashboard-card rounded-corner-lg border border-border-primary bg-surface-bg p-xl md:p-2xl">
-            <div className="text-heading text-text-primary">
-              About this property
-            </div>
+            <div className="text-heading text-text-primary">About this property</div>
             <div className="mt-lg whitespace-pre-wrap text-label-sm text-text-secondary">
               {property.description || "No description provided."}
             </div>
@@ -795,13 +728,9 @@ function PropertyDetails({
               ) : null}
             </div>
             {reviewError ? (
-              <div className="mt-lg text-label-sm text-danger">
-                {reviewError}
-              </div>
+              <div className="mt-lg text-label-sm text-danger">{reviewError}</div>
             ) : reviews.length === 0 ? (
-              <div className="mt-lg text-label-sm text-text-secondary">
-                No reviews yet.
-              </div>
+              <div className="mt-lg text-label-sm text-text-secondary">No reviews yet.</div>
             ) : (
               <div className="mt-xl flex flex-col gap-lg">
                 {reviews.map((review) => (
@@ -810,9 +739,7 @@ function PropertyDetails({
                     className="border-t border-border-secondary pt-lg"
                   >
                     <Stars rating={review.property_rating} />
-                    <div className="mt-sm text-label-sm text-text-secondary">
-                      {review.body}
-                    </div>
+                    <div className="mt-sm text-label-sm text-text-secondary">{review.body}</div>
                   </div>
                 ))}
               </div>
@@ -835,16 +762,10 @@ function PropertyDetails({
             </div>
             <div className="mt-md flex justify-between gap-lg text-label-sm">
               <span className="text-text-secondary">Available from</span>
-              <span className="text-text-primary">
-                {formatDate(property.availabilityDate)}
-              </span>
+              <span className="text-text-primary">{formatDate(property.availabilityDate)}</span>
             </div>
           </div>
-          <Button
-            variant="primary"
-            className="mt-xl w-full"
-            onClick={() => onApply?.(property.id)}
-          >
+          <Button variant="primary" className="mt-xl w-full" onClick={() => onApply?.(property.id)}>
             Apply to rent
           </Button>
           <div className="mt-lg text-center text-video-title text-text-secondary">
@@ -856,14 +777,8 @@ function PropertyDetails({
   )
 }
 
-export default function PropertySearch({
-  onApply,
-}: {
-  onApply?: (propertyId: string) => void
-}) {
-  const [selectedProperty, setSelectedProperty] = useState<Property | null>(
-    null,
-  )
+export default function PropertySearch({ onApply }: { onApply?: (propertyId: string) => void }) {
+  const [selectedProperty, setSelectedProperty] = useState<Property | null>(null)
   const [properties, setProperties] = useState<Property[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
@@ -897,9 +812,7 @@ export default function PropertySearch({
       property_id: string
       owner_name: string
     }>
-    const ownerNames = new Map(
-      ownerRows.map((item) => [item.property_id, item.owner_name]),
-    )
+    const ownerNames = new Map(ownerRows.map((item) => [item.property_id, item.owner_name]))
     const reviewResults = await Promise.all(
       mapped.map((property) =>
         supabase.rpc("get_approved_property_reviews", {

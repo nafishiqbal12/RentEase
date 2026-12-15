@@ -38,22 +38,16 @@ export default function MessagesScreen({ role, userId }: Props) {
         .select("id, property_id, tenant_id, owner_id, properties(title)")
         .or(`tenant_id.eq.${userId},owner_id.eq.${userId}`),
     ])
-    if (messageResult.error)
-      setError(`Unable to load messages: ${messageResult.error.message}`)
+    if (messageResult.error) setError(`Unable to load messages: ${messageResult.error.message}`)
     else setMessages(messageResult.data ?? [])
-    if (leaseResult.error)
-      setError(`Unable to load message contacts: ${leaseResult.error.message}`)
+    if (leaseResult.error) setError(`Unable to load message contacts: ${leaseResult.error.message}`)
     else {
       const loaded = (leaseResult.data ?? []).map((lease) => {
         const counterpart = role === "Tenant" ? lease.owner_id : lease.tenant_id
-        const property = Array.isArray(lease.properties)
-          ? lease.properties[0]
-          : lease.properties
+        const property = Array.isArray(lease.properties) ? lease.properties[0] : lease.properties
         return {
           id: counterpart,
-          label: `${
-            role === "Tenant" ? "Owner" : "Tenant"
-          } · ${property?.title ?? "Property"}`,
+          label: `${role === "Tenant" ? "Owner" : "Tenant"} · ${property?.title ?? "Property"}`,
           leaseId: lease.id,
           propertyId: lease.property_id,
         }
@@ -68,13 +62,9 @@ export default function MessagesScreen({ role, userId }: Props) {
     void load()
     const channel = supabase
       .channel(`messages-${userId}`)
-      .on(
-        "postgres_changes",
-        { event: "*", schema: "public", table: "messages" },
-        () => {
-          void load()
-        },
-      )
+      .on("postgres_changes", { event: "*", schema: "public", table: "messages" }, () => {
+        void load()
+      })
       .subscribe()
     return () => {
       void supabase.removeChannel(channel)
@@ -82,8 +72,7 @@ export default function MessagesScreen({ role, userId }: Props) {
   }, [role, userId])
 
   const visible = messages.filter(
-    (message) =>
-      message.sender_id === recipientId || message.recipient_id === recipientId,
+    (message) => message.sender_id === recipientId || message.recipient_id === recipientId,
   )
   useEffect(() => {
     if (!recipientId) return
@@ -96,8 +85,7 @@ export default function MessagesScreen({ role, userId }: Props) {
       .update({ read_at: new Date().toISOString() })
       .in("id", unreadIds)
       .then(({ error: updateError }) => {
-        if (updateError)
-          setError(`Unable to mark messages read: ${updateError.message}`)
+        if (updateError) setError(`Unable to mark messages read: ${updateError.message}`)
         else void load()
       })
   }, [recipientId, messages, userId])
@@ -146,8 +134,7 @@ export default function MessagesScreen({ role, userId }: Props) {
         </div>
       ) : contacts.length === 0 ? (
         <div className="dashboard-card p-2xl text-center text-label-sm text-text-secondary">
-          Messages become available after an approved application has an active
-          lease.
+          Messages become available after an approved application has an active lease.
         </div>
       ) : (
         <div className="dashboard-card flex min-h-0 flex-1 flex-col rounded-corner-lg border border-border-primary bg-surface-bg">
@@ -197,11 +184,7 @@ export default function MessagesScreen({ role, userId }: Props) {
               onChange={setDraft}
               placeholder="Write a message"
             />
-            <Button
-              variant="primary"
-              disabled={sending}
-              onClick={() => void send()}
-            >
+            <Button variant="primary" disabled={sending} onClick={() => void send()}>
               {sending ? "Sending..." : "Send"}
             </Button>
           </div>

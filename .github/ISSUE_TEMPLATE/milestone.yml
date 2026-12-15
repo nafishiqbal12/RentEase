@@ -1,0 +1,25 @@
+name: Milestone or feature
+description: A small, reviewable piece of work (one Issue, one branch, one PR)
+labels: [enhancement]
+body:
+  - type: textarea
+    id: goal
+    attributes:
+      label: Goal
+      description: What this delivers and why.
+    validations:
+      required: true
+  - type: textarea
+    id: tasks
+    attributes:
+      label: Tasks
+      value: "- [ ] "
+    validations:
+      required: true
+  - type: textarea
+    id: done
+    attributes:
+      label: Done when
+      description: How a reviewer can check it, e.g. which CI job is green.
+    validations:
+      required: true
